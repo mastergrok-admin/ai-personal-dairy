@@ -1,5 +1,6 @@
 import { prisma } from "../models/prisma.js";
 import type { AccountType } from "@prisma/client";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 export async function listBankAccounts(userId: string, familyMemberId?: string) {
   return prisma.bankAccount.findMany({
@@ -38,6 +39,7 @@ export async function createBankAccount(
     isEmergencyFund?: boolean;
   },
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   return prisma.bankAccount.create({
     data: {
       ...data,

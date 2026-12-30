@@ -1,5 +1,6 @@
 import { prisma } from "../models/prisma.js";
 import type { PostOfficeSchemeType } from "@prisma/client";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 export async function listPostOffice(userId: string) {
   return prisma.postOfficeScheme.findMany({
@@ -22,6 +23,7 @@ export async function createPostOffice(
     maturityAmount: number; // rupees
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   return prisma.postOfficeScheme.create({
     data: {
       userId,

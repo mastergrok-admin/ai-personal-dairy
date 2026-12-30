@@ -1,4 +1,5 @@
 import { prisma } from "../models/prisma.js";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 export async function listPPF(userId: string) {
   return prisma.pPFAccount.findMany({
@@ -20,6 +21,7 @@ export async function createPPF(
     annualContribution?: number; // rupees
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   return prisma.pPFAccount.create({
     data: {
       userId,

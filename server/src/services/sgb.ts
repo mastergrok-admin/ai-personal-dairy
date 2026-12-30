@@ -1,4 +1,5 @@
 import { prisma } from "../models/prisma.js";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 function withComputedValue(holding: any) {
   return {
@@ -30,6 +31,7 @@ export async function createSGB(
     interestRate?: number;
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   const holding = await prisma.sGBHolding.create({
     data: {
       userId,

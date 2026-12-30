@@ -1,4 +1,5 @@
 import { prisma } from "../models/prisma.js";
+import { NotFoundError } from "../utils/errors.js";
 
 function computeOutstanding(principal: bigint, repayments: { amount: bigint }[]) {
   const repaid = repayments.reduce((s, r) => s + Number(r.amount), 0);
@@ -91,7 +92,7 @@ export async function addRepayment(
   data: { amount: number; date: string; notes?: string }
 ) {
   const lending = await prisma.personalLending.findFirst({ where: { id: lendingId, userId } });
-  if (!lending) throw new Error("Not found");
+  if (!lending) throw new NotFoundError();
   const repayment = await prisma.lendingRepayment.create({
     data: {
       lendingId,
@@ -108,7 +109,7 @@ export async function addRepayment(
 
 export async function deleteRepayment(lendingId: string, repaymentId: string, userId: string) {
   const lending = await prisma.personalLending.findFirst({ where: { id: lendingId, userId } });
-  if (!lending) throw new Error("Not found");
+  if (!lending) throw new NotFoundError();
   await prisma.lendingRepayment.delete({ where: { id: repaymentId } });
   const allRepayments = await prisma.lendingRepayment.findMany({ where: { lendingId } });
   const status = computeStatus(lending.principalAmount, allRepayments);

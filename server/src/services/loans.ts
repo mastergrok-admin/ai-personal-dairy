@@ -1,5 +1,6 @@
 import { LoanType } from "@prisma/client";
 import { prisma } from "../models/prisma.js";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 export async function listLoans(userId: string, familyMemberId?: string) {
   return prisma.loan.findMany({
@@ -36,6 +37,7 @@ export async function createLoan(
     emiDueDate: number;
   },
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   return prisma.loan.create({
     data: {
       ...data,

@@ -1,4 +1,5 @@
 import { prisma } from "../models/prisma.js";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 export async function listExpenses(
   userId: string,
@@ -46,6 +47,7 @@ export async function createExpense(
     description?: string;
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   return prisma.expense.create({
     data: {
       userId,

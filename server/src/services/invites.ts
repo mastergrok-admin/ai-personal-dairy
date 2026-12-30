@@ -19,6 +19,12 @@ export async function createInvite(
     }
   }
 
+  // An expired invite must not block a new one
+  await prisma.invite.updateMany({
+    where: { email, status: "pending", expiresAt: { lt: new Date() } },
+    data: { status: "expired" },
+  });
+
   // Check for existing pending invite to same email
   const existing = await prisma.invite.findFirst({
     where: { email, status: "pending" },

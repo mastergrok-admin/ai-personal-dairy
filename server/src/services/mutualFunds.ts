@@ -1,5 +1,7 @@
 import { prisma } from "../models/prisma.js";
 import type { MFTransactionType, MFSchemeType } from "@prisma/client";
+import { assertFamilyMember } from "../utils/ownership.js";
+import { NotFoundError } from "../utils/errors.js";
 
 const txInclude = { orderBy: { date: "asc" as const } };
 
@@ -48,6 +50,7 @@ export async function createFund(
     sipStartDate?: string;
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   const fund = await prisma.mutualFund.create({
     data: {
       userId,
@@ -104,7 +107,7 @@ export async function deleteFund(id: string, userId: string) {
 
 export async function listTransactions(fundId: string, userId: string) {
   const fund = await prisma.mutualFund.findFirst({ where: { id: fundId, userId, isActive: true } });
-  if (!fund) throw new Error("Not found");
+  if (!fund) throw new NotFoundError();
   return prisma.mFTransaction.findMany({ where: { fundId }, orderBy: { date: "desc" } });
 }
 
@@ -114,7 +117,7 @@ export async function addTransaction(
   data: { type: MFTransactionType; amount: number; units?: number; nav?: number; date: string; notes?: string }
 ) {
   const fund = await prisma.mutualFund.findFirst({ where: { id: fundId, userId, isActive: true } });
-  if (!fund) throw new Error("Not found");
+  if (!fund) throw new NotFoundError();
   return prisma.mFTransaction.create({
     data: {
       fundId,
@@ -130,6 +133,6 @@ export async function addTransaction(
 
 export async function deleteTransaction(txId: string, fundId: string, userId: string) {
   const fund = await prisma.mutualFund.findFirst({ where: { id: fundId, userId, isActive: true } });
-  if (!fund) throw new Error("Not found");
+  if (!fund) throw new NotFoundError();
   await prisma.mFTransaction.delete({ where: { id: txId, fundId } });
 }

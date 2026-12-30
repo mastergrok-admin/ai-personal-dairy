@@ -3,6 +3,7 @@ import { z } from "zod";
 import * as lendingService from "../services/lending.js";
 import type { AuthenticatedRequest } from "../middleware/authenticate.js";
 import { getParam } from "../utils/params.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
 const createSchema = z.object({
   direction: z.enum(["lent", "borrowed"]),
@@ -21,42 +22,42 @@ const repaymentSchema = z.object({
   notes: z.string().max(200).optional(),
 });
 
-export async function list(req: Request, res: Response) {
+export const list = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
   const { direction, status } = req.query as Record<string, string | undefined>;
   const data = await lendingService.listLending(userId, direction, status);
   res.json({ success: true, data });
-}
+});
 
-export async function create(req: Request, res: Response) {
+export const create = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
   const parsed = createSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.message });
   const data = await lendingService.createLending(userId, parsed.data);
   res.status(201).json({ success: true, data });
-}
+});
 
-export async function update(req: Request, res: Response) {
+export const update = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
   const parsed = createSchema.partial().omit({ direction: true }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.message });
   const data = await lendingService.updateLending(getParam(req.params.id), userId, parsed.data);
   res.json({ success: true, data });
-}
+});
 
-export async function remove(req: Request, res: Response) {
+export const remove = asyncHandler(async (req: Request, res: Response) => {
   await lendingService.deleteLending(getParam(req.params.id), (req as AuthenticatedRequest).userId);
   res.json({ success: true });
-}
+});
 
-export async function addRepayment(req: Request, res: Response) {
+export const addRepayment = asyncHandler(async (req: Request, res: Response) => {
   const parsed = repaymentSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.message });
   const data = await lendingService.addRepayment(getParam(req.params.id), (req as AuthenticatedRequest).userId, parsed.data);
   res.status(201).json({ success: true, data });
-}
+});
 
-export async function removeRepayment(req: Request, res: Response) {
+export const removeRepayment = asyncHandler(async (req: Request, res: Response) => {
   await lendingService.deleteRepayment(getParam(req.params.id), getParam(req.params.repaymentId), (req as AuthenticatedRequest).userId);
   res.json({ success: true });
-}
+});

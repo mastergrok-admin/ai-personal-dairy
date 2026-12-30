@@ -55,7 +55,7 @@ export async function rotateRefreshToken(
     include: { user: true },
   });
 
-  if (!existing || existing.expiresAt < new Date()) {
+  if (!existing || existing.expiresAt < new Date() || !existing.user.isActive) {
     if (existing) {
       await prisma.refreshToken.delete({ where: { id: existing.id } });
     }

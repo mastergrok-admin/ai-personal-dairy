@@ -1,5 +1,6 @@
 import { prisma } from "../models/prisma.js";
 import type { PropertyType } from "@prisma/client";
+import { assertFamilyMember, assertLoan } from "../utils/ownership.js";
 
 export async function listProperties(userId: string) {
   return prisma.property.findMany({
@@ -26,6 +27,8 @@ export async function createProperty(
     linkedLoanId?: string;
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
+  if (data.linkedLoanId) await assertLoan(userId, data.linkedLoanId);
   return prisma.property.create({
     data: {
       userId,

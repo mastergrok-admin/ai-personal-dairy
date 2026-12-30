@@ -58,6 +58,10 @@ if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
             where: { provider: "google", providerId: profile.id },
           });
 
+          if (user && !user.isActive) {
+            return done(null, false, { message: "Account is deactivated" });
+          }
+
           if (user) {
             user = await prisma.user.update({
               where: { id: user.id },
@@ -120,6 +124,10 @@ if (env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET) {
           let user = await prisma.user.findFirst({
             where: { provider: "microsoft", providerId: profile.id },
           });
+
+          if (user && !user.isActive) {
+            return done(null, false, { message: "Account is deactivated" });
+          }
 
           if (user) {
             user = await prisma.user.update({

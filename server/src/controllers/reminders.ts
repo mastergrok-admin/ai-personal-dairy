@@ -4,20 +4,21 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { NotFoundError } from "../utils/errors.js";
 import type { AuthenticatedRequest } from "../middleware/authenticate.js";
 import { getParam } from "../utils/params.js";
+import { dateString } from "../utils/validation.js";
 
 const createSchema = z.object({
   title: z.string().min(1).max(200),
   description: z.string().max(500).optional(),
-  dueDate: z.string().optional(),
-  recurringDay: z.number().min(1).max(31).optional(),
+  dueDate: dateString.optional(),
+  recurringDay: z.number().int().min(1).max(31).optional(),
   frequency: z.enum(["once", "monthly", "quarterly", "yearly"]),
 });
 
 const updateSchema = z.object({
   title: z.string().min(1).max(200).optional(),
   description: z.string().max(500).optional(),
-  dueDate: z.string().optional(),
-  recurringDay: z.number().min(1).max(31).optional(),
+  dueDate: dateString.optional(),
+  recurringDay: z.number().int().min(1).max(31).optional(),
   frequency: z.enum(["once", "monthly", "quarterly", "yearly"]).optional(),
   isActive: z.boolean().optional(),
 });

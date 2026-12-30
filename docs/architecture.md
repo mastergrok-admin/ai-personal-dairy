@@ -104,7 +104,8 @@ ai-personal-dairy/
 │   │   ├── utils/
 │   │   │   ├── dates.ts            # UTC day arithmetic, month clamping, fiscal year
 │   │   │   ├── money.ts            # Rupees → paise
-│   │   │   ├── ownership.ts        # assertFamilyMember()
+│   │   │   ├── ownership.ts        # assertFamilyMember(), assertBankAccount(), assertLoan(), assertInsurancePolicy()
+│   │   │   ├── validation.ts       # Shared Zod fields (dateString)
 │   │   │   └── params.ts           # Route param type helper
 │   │   ├── app.ts                  # Express app setup (middleware, routes)
 │   │   └── index.ts                # Server entry point
@@ -332,7 +333,7 @@ main.tsx
 | GET | `/` | `user.read` | List users (paginated, searchable) |
 | GET | `/:id` | `user.read` | Get user with roles |
 | PUT | `/:id` | `user.update` | Update user profile/status |
-| DELETE | `/:id` | `user.delete` | Deactivate user |
+| DELETE | `/:id` | `user.delete` | Deactivate user (login and session refresh are then refused) |
 | PUT | `/:id/roles` | `user.update` | Assign/remove roles |
 
 ### Role Management — `/api/roles/`
@@ -362,6 +363,8 @@ main.tsx
 | POST | `/` | Yes | Create invite (non-admins blocked if feature flag off) |
 | GET | `/` | Yes | List invites sent by current user |
 | GET | `/accept?token=xxx` | No | Accept invite, redirect to register |
+
+Registering with an `inviteToken` requires a pending, unexpired invite sent to the same email; otherwise the request is rejected and no account is created.
 
 ### Admin Settings — `/api/admin/settings/`
 

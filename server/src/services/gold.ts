@@ -1,5 +1,6 @@
 import { prisma } from "../models/prisma.js";
 import type { GoldPurity, GoldStorageLocation } from "@prisma/client";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 function withComputedValue(holding: any) {
   return {
@@ -30,6 +31,7 @@ export async function createGold(
     storageLocation?: GoldStorageLocation;
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   const holding = await prisma.goldHolding.create({
     data: {
       userId,
