@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { PiggyBank, ChevronLeft, ChevronRight, Plus, Save, Copy } from "lucide-react";
-import type { BudgetVsActualResponse, ExpenseCategory } from "@diary/shared";
+import { EmergencyFundCard } from "@/components/features/dashboard/EmergencyFundCard";
+import { apiResult } from "@/services/api";
+import type { BudgetResponse, BudgetVsActualResponse, ExpenseCategory } from "@diary/shared";
 import { EXPENSE_CATEGORY_LABELS } from "@diary/shared";
-
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
 const EXPENSE_CATEGORIES: ExpenseCategory[] = [
   "groceries","vegetables_fruits","fuel","transport","school_fees","medical",
@@ -41,10 +41,8 @@ export default function BudgetPage() {
   async function load() {
     setLoading(true);
     const [budgetRes, vsRes] = await Promise.all([
-      fetch(`${API}/api/budget?month=${month}&year=${year}`, { credentials: "include" })
-        .then((r) => r.json()),
-      fetch(`${API}/api/budget/vs-actual?month=${month}&year=${year}`, { credentials: "include" })
-        .then((r) => r.json()),
+      apiResult<BudgetResponse>(`/budget?month=${month}&year=${year}`, { silent: true }),
+      apiResult<BudgetVsActualResponse>(`/budget/vs-actual?month=${month}&year=${year}`),
     ]);
 
     if (budgetRes.success) {
@@ -83,23 +81,18 @@ export default function BudgetPage() {
 
     let res;
     if (budgetId) {
-      res = await fetch(`${API}/api/budget/${budgetId}`, {
+      res = await apiResult<BudgetResponse>(`/budget/${budgetId}`, {
         method: "PUT",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items }),
       });
     } else {
-      res = await fetch(`${API}/api/budget`, {
+      res = await apiResult<BudgetResponse>(`/budget`, {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ month, year, items }),
       });
     }
-    const data = await res.json();
-    if (data.success) {
-      setBudgetId(data.data.id);
+    if (res.success) {
+      setBudgetId(res.data.id);
       setEditMode(false);
       load();
     }
@@ -109,10 +102,8 @@ export default function BudgetPage() {
   async function handleCopyFromPrevious() {
     const prevMonth = month === 1 ? 12 : month - 1;
     const prevYear = month === 1 ? year - 1 : year;
-    const res = await fetch(`${API}/api/budget`, {
+    const res = await apiResult<BudgetResponse>(`/budget`, {
       method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         month,
         year,
@@ -120,17 +111,16 @@ export default function BudgetPage() {
         copyFromYear: prevYear,
       }),
     });
-    const data = await res.json();
-    if (data.success) {
-      setBudgetId(data.data.id);
+    if (res.success) {
+      setBudgetId(res.data.id);
       load();
     }
   }
 
-  const noBudget = !budgetId && !loading;
+  const noBudget = !budgetId && !loading && !editMode;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -150,13 +140,15 @@ export default function BudgetPage() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-2 rounded-lg bg-ocean-accent px-4 py-2 text-sm font-medium text-white hover:bg-ocean-accent/90 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90 disabled:opacity-50"
             >
               <Save className="h-4 w-4" /> {saving ? "Saving..." : "Save"}
             </button>
           )}
         </div>
       </div>
+
+      <EmergencyFundCard />
 
       {/* Month Navigator */}
       <div className="flex items-center justify-center gap-4">
@@ -186,7 +178,7 @@ export default function BudgetPage() {
           <div className="flex justify-center gap-3">
             <button
               onClick={() => setEditMode(true)}
-              className="flex items-center gap-2 rounded-lg bg-ocean-accent px-4 py-2 text-sm font-medium text-white hover:bg-ocean-accent/90"
+              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90"
             >
               <Plus className="h-4 w-4" /> Set Up Budget
             </button>

@@ -3,6 +3,7 @@ import { api } from "@/services/api";
 import { formatINR } from "@/utils/format";
 import toast from "react-hot-toast";
 import type { ApiResponse, NetWorthResponse } from "@diary/shared";
+import { AssetAllocation } from "@/components/features/dashboard/AssetAllocation";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function NetWorthPage() {
@@ -44,6 +45,8 @@ function NetWorthPage() {
         </div>
       </div>
 
+      <AssetAllocation assets={data.assets} />
+
       {/* Breakdown */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 divide-y divide-slate-100 dark:divide-slate-700">
         {rows.map((row) => (
@@ -51,7 +54,6 @@ function NetWorthPage() {
             <div className="flex items-center gap-2">
               <span className={`w-2 h-2 rounded-full ${row.type === "asset" ? "bg-emerald-500" : "bg-red-500"}`} />
               <span className="text-sm text-slate-700 dark:text-slate-300">{row.label}</span>
-              {row.value === 0 && row.type === "asset" && <span className="text-xs text-slate-400">(add in future phases)</span>}
             </div>
             <span className={`font-semibold text-sm ${row.type === "asset" ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>{formatINR(row.value)}</span>
           </div>

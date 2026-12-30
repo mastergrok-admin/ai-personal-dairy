@@ -16,6 +16,11 @@ An AI-powered personal diary application built as a fullstack TypeScript monorep
 
 ## Features
 
+- Bank accounts, fixed deposits, credit cards, loans and personal lending
+- Income, salary slips, expenses, subscriptions and budgets, with an emergency fund tracker
+- Investments (mutual funds, PPF, EPF, NPS, gold, property) and stocks with average-cost P&L
+- Tax planner, GST tracker and insurance
+- Financial calendar combining every due date, plus goals, vehicles, documents and reminders
 - Local authentication (email/password registration & login)
 - OAuth login (Google, Microsoft/Outlook)
 - JWT session management (access + refresh tokens in httpOnly cookies)
@@ -61,7 +66,7 @@ This starts both the client (http://localhost:5173) and server (http://localhost
 
 ### Default Admin Credentials
 
-After seeding, you can log in with:
+After seeding a development database, you can log in with:
 
 - **Email**: `admin@diary.app`
 - **Password**: `Admin@123456` (configurable via `ADMIN_SEED_PASSWORD` env var)

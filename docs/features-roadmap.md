@@ -15,6 +15,11 @@
 | Reminders (credit card due, EMI, custom) | ✅ Done |
 | Overview dashboard | ✅ Done |
 | Role-based access control, invite system | ✅ Done |
+| Phase 1: Income, Expenses, Lending, Net Worth | ✅ Done |
+| Phase 2: Investments, Gold, Properties | ✅ Done |
+| Phase 3: Tax Planner, Insurance, Passive Income | ✅ Done |
+| Phase 4: Budget, Goals, Vehicles, Financial Calendar | ✅ Done |
+| Phase 5: Stocks, GST, Salary Slips, Documents, Subscriptions, Emergency Fund | ✅ Done |
 
 ---
 

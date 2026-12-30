@@ -95,6 +95,15 @@ export const updateLoan = asyncHandler(async (req, res) => {
   res.json({ success: true, data: loan });
 });
 
+const emiPaidSchema = z.object({ paid: z.boolean() });
+
+export const setEmiPaid = asyncHandler(async (req, res) => {
+  const userId = (req as AuthenticatedRequest).userId;
+  const { paid } = emiPaidSchema.parse(req.body);
+  const loan = await loansService.setEmiPaid(getParam(req.params.id), userId, paid);
+  res.json({ success: true, data: loan });
+});
+
 export const deleteLoan = asyncHandler(async (req, res) => {
   const userId = (req as AuthenticatedRequest).userId;
   await loansService.deleteLoan(getParam(req.params.id), userId);

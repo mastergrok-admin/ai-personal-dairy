@@ -168,23 +168,21 @@ export default EntriesPage;
 
 ### 2. Add the route
 
-In `client/src/App.tsx`:
+In `client/src/App.tsx`, load signed-in pages on demand:
 
 ```tsx
-import EntriesPage from "./pages/EntriesPage";
+const EntriesPage = lazy(() => import("./pages/EntriesPage"));
 
-// Inside the <Routes>:
+// Inside the sidebar layout route:
 <Route path="entries" element={<EntriesPage />} />
 ```
 
 ### 3. Add navigation link
 
-In `client/src/components/layout/Header.tsx`:
+Add the page to a group in `client/src/lib/navigation.ts`. The sidebar and the Ctrl+K palette both read from it:
 
 ```tsx
-<Link to="/entries" className="text-gray-600 hover:text-gray-900">
-  Entries
-</Link>
+{ to: "/entries", label: "Entries", icon: BookOpen },
 ```
 
 ---
@@ -251,6 +249,24 @@ The client distinguishes between two utility directories:
   ```
 
 - **`client/src/utils/`** — domain-specific helper functions (e.g. `formatINR`, date helpers, data transformations). Add new domain helpers here, not in `lib/`.
+
+### Calling the API
+
+Never call `fetch` with `VITE_API_URL` directly: it already ends in `/api`, and you would lose session refresh. Use one of:
+
+- **`useApiData<T>("/goals")`** to load data. Returns `{ data, loading, reload }`.
+- **`apiResult<T>("/goals", { method: "POST", body })`** for actions. It never throws; check `res.success`. Errors are toasted unless you pass `silent: true`.
+- **`api.get/post/put/delete`** when you want exceptions.
+
+### Page building blocks
+
+`@/components/ui/page-kit` has `PageHeader`, `StatCard`, `EmptyState`, `Field`, `FormActions` and `RowActions`; `@/components/ui/styles` has the shared card, input and table classes.
+
+### Server helpers
+
+- `utils/dates.ts`: use these for anything date-based. Dates are stored as UTC midnight.
+- `utils/money.ts`: `toPaise()` for rupee input.
+- `utils/ownership.ts`: call `assertFamilyMember(userId, id)` before saving a `familyMemberId` from a request.
 
 ---
 

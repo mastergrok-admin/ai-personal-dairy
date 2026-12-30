@@ -246,33 +246,87 @@ enum FuelType {
   other
 }
 
+enum Exchange {
+  nse
+  bse
+}
+
+enum StockTransactionType {
+  buy
+  sell
+  dividend
+  bonus
+  split
+}
+
+enum DocumentType {
+  pan_card
+  aadhaar
+  passport
+  driving_licence
+  voter_id
+  birth_certificate
+  property_sale_deed
+  property_tax_receipt
+  vehicle_rc
+  vehicle_insurance
+  puc_certificate
+  bank_passbook
+  fd_certificate
+  insurance_policy
+  investment_statement
+  education_certificate
+  other
+}
+
+enum SubscriptionCategory {
+  ott
+  internet
+  mobile
+  electricity
+  gas
+  water
+  gym
+  cloud_storage
+  software
+  newspaper
+  other
+}
+
+enum BillingCycle {
+  monthly
+  quarterly
+  half_yearly
+  annual
+}
+
 model User {
-  id           String       @id @default(cuid())
-  email        String       @unique
-  passwordHash String?
-  name         String
-  avatar       String?
-  provider     AuthProvider  @default(local)
-  providerId   String?
-  isActive     Boolean      @default(true)
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
-  emailVerified      Boolean   @default(false)
+  id                 String       @id @default(cuid())
+  email              String       @unique
+  passwordHash       String?
+  name               String
+  avatar             String?
+  provider           AuthProvider @default(local)
+  providerId         String?
+  isActive           Boolean      @default(true)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  emailVerified      Boolean      @default(false)
   verificationToken  String?
   verificationExpiry DateTime?
 
-  roles         UserRole[]
-  refreshTokens RefreshToken[]
-  invites       Invite[]
-  familyMembers FamilyMember[]
-  bankAccounts  BankAccount[]
-  creditCards   CreditCard[]
-  loans         Loan[]
-  reminders     Reminder[]
-  fixedDeposits FixedDeposit[]
-  incomes          Income[]
-  expenses         Expense[]
-  personalLendings PersonalLending[]
+  roles             UserRole[]
+  refreshTokens     RefreshToken[]
+  invites           Invite[]
+  familyMembers     FamilyMember[]
+  bankAccounts      BankAccount[]
+  creditCards       CreditCard[]
+  loans             Loan[]
+  reminders         Reminder[]
+  fixedDeposits     FixedDeposit[]
+  incomes           Income[]
+  expenses          Expense[]
+  personalLendings  PersonalLending[]
   mutualFunds       MutualFund[]
   ppfAccounts       PPFAccount[]
   epfAccounts       EPFAccount[]
@@ -289,6 +343,12 @@ model User {
   budgets           Budget[]
   financialGoals    FinancialGoal[]
   vehicles          Vehicle[]
+  stockHoldings     StockHolding[]
+  businessProfile   BusinessProfile?
+  gstEntries        GSTEntry[]
+  salarySlips       SalarySlip[]
+  documentRecords   DocumentRecord[]
+  subscriptions     Subscription[]
 
   @@index([provider, providerId])
 }
@@ -382,11 +442,11 @@ model FamilyMember {
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
-  bankAccounts BankAccount[]
-  creditCards  CreditCard[]
-  loans        Loan[]
-  incomes  Income[]
-  expenses Expense[]
+  bankAccounts      BankAccount[]
+  creditCards       CreditCard[]
+  loans             Loan[]
+  incomes           Income[]
+  expenses          Expense[]
   mutualFunds       MutualFund[]
   ppfAccounts       PPFAccount[]
   epfAccounts       EPFAccount[]
@@ -398,25 +458,29 @@ model FamilyMember {
   properties        Property[]
   insurancePolicies InsurancePolicy[]
   vehicles          Vehicle[]
+  stockHoldings     StockHolding[]
+  salarySlips       SalarySlip[]
+  documentRecords   DocumentRecord[]
 
   @@index([userId])
 }
 
 model BankAccount {
-  id                 String      @id @default(cuid())
+  id                 String       @id @default(cuid())
   userId             String
-  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   familyMemberId     String
   familyMember       FamilyMember @relation(fields: [familyMemberId], references: [id])
   bankName           String
   accountType        AccountType
   accountNumberLast4 String
   ifscCode           String?
-  balance            BigInt      @default(0)
-  balanceUpdatedAt   DateTime    @default(now())
-  isActive           Boolean     @default(true)
-  createdAt          DateTime    @default(now())
-  updatedAt          DateTime    @updatedAt
+  balance            BigInt       @default(0)
+  balanceUpdatedAt   DateTime     @default(now())
+  isActive           Boolean      @default(true)
+  isEmergencyFund    Boolean      @default(false)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
 
   fixedDeposits FixedDeposit[]
 
@@ -485,6 +549,7 @@ model Loan {
   startDate         DateTime
   endDate           DateTime?
   emiDueDate        Int
+  lastEmiPaidOn     DateTime?
   isActive          Boolean      @default(true)
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
@@ -767,26 +832,26 @@ model GoldHolding {
 }
 
 model Property {
-  id                    String       @id @default(cuid())
-  userId                String
-  user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  familyMemberId        String
-  familyMember          FamilyMember @relation(fields: [familyMemberId], references: [id])
-  propertyType          PropertyType
-  description           String
-  areaValue             Float
-  areaUnit              String       @default("sqft")
-  purchaseDate          DateTime?
-  purchasePrice         BigInt?
-  currentValue          BigInt       @default(0)
-  valueUpdatedAt        DateTime     @default(now())
-  rentalIncome          BigInt       @default(0)
-  saleDeedDate          DateTime?
-  registrationRefLast6  String?
-  linkedLoanId          String?
-  isActive              Boolean      @default(true)
-  createdAt             DateTime     @default(now())
-  updatedAt             DateTime     @updatedAt
+  id                   String       @id @default(cuid())
+  userId               String
+  user                 User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyMemberId       String
+  familyMember         FamilyMember @relation(fields: [familyMemberId], references: [id])
+  propertyType         PropertyType
+  description          String
+  areaValue            Float
+  areaUnit             String       @default("sqft")
+  purchaseDate         DateTime?
+  purchasePrice        BigInt?
+  currentValue         BigInt       @default(0)
+  valueUpdatedAt       DateTime     @default(now())
+  rentalIncome         BigInt       @default(0)
+  saleDeedDate         DateTime?
+  registrationRefLast6 String?
+  linkedLoanId         String?
+  isActive             Boolean      @default(true)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
 
   @@index([userId])
   @@index([familyMemberId])
@@ -861,15 +926,15 @@ model PassiveIncome {
 }
 
 model Budget {
-  id         String          @id @default(cuid())
+  id         String   @id @default(cuid())
   userId     String
-  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   month      Int
   year       Int
   fiscalYear String
-  isActive   Boolean         @default(true)
-  createdAt  DateTime        @default(now())
-  updatedAt  DateTime        @updatedAt
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   items BudgetItem[]
 
@@ -908,9 +973,9 @@ model FinancialGoal {
 }
 
 model Vehicle {
-  id                String      @id @default(cuid())
+  id                String       @id @default(cuid())
   userId            String
-  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   familyMemberId    String
   familyMember      FamilyMember @relation(fields: [familyMemberId], references: [id])
   vehicleType       VehicleType
@@ -921,15 +986,15 @@ model Vehicle {
   fuelType          FuelType
   purchaseDate      DateTime?
   purchasePrice     BigInt?
-  currentValue      BigInt      @default(0)
+  currentValue      BigInt       @default(0)
   linkedLoanId      String?
   insurancePolicyId String?
   pucExpiryDate     DateTime?
   rcRenewalDate     DateTime?
   notes             String?
-  isActive          Boolean     @default(true)
-  createdAt         DateTime    @default(now())
-  updatedAt         DateTime    @updatedAt
+  isActive          Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
 
   serviceHistory VehicleService[]
 
@@ -949,4 +1014,146 @@ model VehicleService {
   createdAt     DateTime @default(now())
 
   @@index([vehicleId])
+}
+
+model StockHolding {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyMemberId String
+  familyMember   FamilyMember @relation(fields: [familyMemberId], references: [id])
+  companyName    String
+  tickerSymbol   String
+  exchange       Exchange
+  brokerName     String?
+  dematLast4     String?
+  currentPrice   BigInt       @default(0)
+  priceUpdatedAt DateTime     @default(now())
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  transactions StockTransaction[]
+
+  @@index([userId])
+  @@index([userId, tickerSymbol])
+}
+
+model StockTransaction {
+  id        String               @id @default(cuid())
+  holdingId String
+  holding   StockHolding         @relation(fields: [holdingId], references: [id], onDelete: Cascade)
+  type      StockTransactionType
+  quantity  Float
+  price     BigInt
+  date      DateTime
+  brokerage BigInt               @default(0)
+  notes     String?
+  createdAt DateTime             @default(now())
+
+  @@index([holdingId])
+}
+
+model BusinessProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName  String
+  gstNumber     String?
+  pan           String?
+  isComposition Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model GSTEntry {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  month         Int
+  year          Int
+  fiscalYear    String
+  turnover      BigInt
+  taxableValue  BigInt
+  cgst          BigInt    @default(0)
+  sgst          BigInt    @default(0)
+  igst          BigInt    @default(0)
+  itcClaimed    BigInt    @default(0)
+  netGstPayable BigInt    @default(0)
+  filed         Boolean   @default(false)
+  filedDate     DateTime?
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([userId, month, year])
+  @@index([userId, fiscalYear])
+}
+
+model SalarySlip {
+  id              String       @id @default(cuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyMemberId  String
+  familyMember    FamilyMember @relation(fields: [familyMemberId], references: [id])
+  month           Int
+  year            Int
+  employerName    String
+  grossSalary     BigInt
+  basic           BigInt       @default(0)
+  hra             BigInt       @default(0)
+  specialAllow    BigInt       @default(0)
+  otherAllow      BigInt       @default(0)
+  pfDeduction     BigInt       @default(0)
+  professionalTax BigInt       @default(0)
+  tdsDeducted     BigInt       @default(0)
+  otherDeductions BigInt       @default(0)
+  netTakeHome     BigInt
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@unique([userId, familyMemberId, month, year])
+  @@index([userId])
+}
+
+model DocumentRecord {
+  id               String        @id @default(cuid())
+  userId           String
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyMemberId   String?
+  familyMember     FamilyMember? @relation(fields: [familyMemberId], references: [id])
+  documentType     DocumentType
+  name             String
+  referenceNumber  String?
+  issueDate        DateTime?
+  expiryDate       DateTime?
+  physicalLocation String?
+  digitalHint      String?
+  notes            String?
+  isActive         Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([userId, expiryDate])
+}
+
+model Subscription {
+  id           String               @id @default(cuid())
+  userId       String
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  category     SubscriptionCategory
+  amount       BigInt
+  billingCycle BillingCycle
+  nextDueDate  DateTime
+  dueDay       Int // day-of-month anchor, so 31 Jan → 28 Feb → 31 Mar
+  autoPay      Boolean              @default(false)
+  notes        String?
+  isActive     Boolean              @default(true)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@index([userId])
+  @@index([userId, nextDueDate])
 }

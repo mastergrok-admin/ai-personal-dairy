@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/layout/Layout";
 import SidebarLayout from "./components/layout/SidebarLayout";
@@ -6,29 +7,37 @@ import NotFoundPage from "./pages/NotFoundPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
-import OverviewPage from "./pages/OverviewPage";
-import FamilyPage from "./pages/finance/FamilyPage";
-import RemindersPage from "./pages/finance/RemindersPage";
-import BankAccountsPage from "./pages/finance/BankAccountsPage";
-import CreditCardsPage from "./pages/finance/CreditCardsPage";
-import LoansPage from "./pages/finance/LoansPage";
-import IncomePage from "./pages/finance/IncomePage";
-import ExpensesPage from "./pages/finance/ExpensesPage";
-import LendingPage from "./pages/finance/LendingPage";
-import NetWorthPage from "./pages/finance/NetWorthPage";
-import InvestmentsPage from "./pages/finance/InvestmentsPage";
-import InsurancePage from "./pages/finance/InsurancePage";
-import TaxPlannerPage from "./pages/finance/TaxPlannerPage";
-import PassiveIncomePage from "./pages/finance/PassiveIncomePage";
-import BudgetPage from "./pages/finance/BudgetPage";
-import GoalsPage from "./pages/finance/GoalsPage";
-import VehiclesPage from "./pages/finance/VehiclesPage";
-import AdminUsersPage from "./pages/admin/AdminUsersPage";
-import AdminRolesPage from "./pages/admin/AdminRolesPage";
-import AdminPermissionsPage from "./pages/admin/AdminPermissionsPage";
-import InvitePage from "./pages/InvitePage";
-import AdminSettingsPage from "./pages/admin/AdminSettingsPage";
 import { ProtectedRoute } from "./components/features/auth/ProtectedRoute";
+
+// Signed-in pages load on demand
+const OverviewPage = lazy(() => import("./pages/OverviewPage"));
+const FamilyPage = lazy(() => import("./pages/finance/FamilyPage"));
+const RemindersPage = lazy(() => import("./pages/finance/RemindersPage"));
+const BankAccountsPage = lazy(() => import("./pages/finance/BankAccountsPage"));
+const CreditCardsPage = lazy(() => import("./pages/finance/CreditCardsPage"));
+const LoansPage = lazy(() => import("./pages/finance/LoansPage"));
+const IncomePage = lazy(() => import("./pages/finance/IncomePage"));
+const ExpensesPage = lazy(() => import("./pages/finance/ExpensesPage"));
+const LendingPage = lazy(() => import("./pages/finance/LendingPage"));
+const NetWorthPage = lazy(() => import("./pages/finance/NetWorthPage"));
+const InvestmentsPage = lazy(() => import("./pages/finance/InvestmentsPage"));
+const InsurancePage = lazy(() => import("./pages/finance/InsurancePage"));
+const TaxPlannerPage = lazy(() => import("./pages/finance/TaxPlannerPage"));
+const PassiveIncomePage = lazy(() => import("./pages/finance/PassiveIncomePage"));
+const BudgetPage = lazy(() => import("./pages/finance/BudgetPage"));
+const GoalsPage = lazy(() => import("./pages/finance/GoalsPage"));
+const VehiclesPage = lazy(() => import("./pages/finance/VehiclesPage"));
+const AdminUsersPage = lazy(() => import("./pages/admin/AdminUsersPage"));
+const AdminRolesPage = lazy(() => import("./pages/admin/AdminRolesPage"));
+const AdminPermissionsPage = lazy(() => import("./pages/admin/AdminPermissionsPage"));
+const InvitePage = lazy(() => import("./pages/InvitePage"));
+const AdminSettingsPage = lazy(() => import("./pages/admin/AdminSettingsPage"));
+const CalendarPage = lazy(() => import("./pages/finance/CalendarPage"));
+const StocksPage = lazy(() => import("./pages/finance/StocksPage"));
+const GSTPage = lazy(() => import("./pages/finance/GSTPage"));
+const SalarySlipsPage = lazy(() => import("./pages/finance/SalarySlipsPage"));
+const DocumentsPage = lazy(() => import("./pages/finance/DocumentsPage"));
+const SubscriptionsPage = lazy(() => import("./pages/finance/SubscriptionsPage"));
 
 function App() {
   return (
@@ -71,6 +80,12 @@ function App() {
         <Route path="budget" element={<BudgetPage />} />
         <Route path="goals" element={<GoalsPage />} />
         <Route path="vehicles" element={<VehiclesPage />} />
+        <Route path="calendar" element={<CalendarPage />} />
+        <Route path="stocks" element={<StocksPage />} />
+        <Route path="gst" element={<GSTPage />} />
+        <Route path="salary-slips" element={<SalarySlipsPage />} />
+        <Route path="documents" element={<DocumentsPage />} />
+        <Route path="subscriptions" element={<SubscriptionsPage />} />
 
         {/* Admin routes */}
         <Route path="admin/users" element={<ProtectedRoute permission="user.read"><AdminUsersPage /></ProtectedRoute>} />

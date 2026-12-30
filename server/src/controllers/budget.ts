@@ -70,3 +70,10 @@ export const vsActual = asyncHandler(async (req: Request, res: Response) => {
     data: await svc.getBudgetVsActual((req as AuthenticatedRequest).userId, month, year),
   });
 });
+
+export const emergencyFund = asyncHandler(async (req: Request, res: Response) => {
+  res.json({
+    success: true,
+    data: await svc.getEmergencyFundStatus((req as AuthenticatedRequest).userId),
+  });
+});

@@ -6,6 +6,7 @@ import {
   createLoan,
   updateLoan,
   deleteLoan,
+  setEmiPaid,
 } from "../controllers/loans.js";
 
 export const loansRouter: RouterType = Router();
@@ -14,4 +15,5 @@ loansRouter.get("/", getLoans);
 loansRouter.post("/", createLoan);
 loansRouter.get("/:id", getLoan);
 loansRouter.put("/:id", updateLoan);
+loansRouter.put("/:id/emi-paid", setEmiPaid);
 loansRouter.delete("/:id", deleteLoan);

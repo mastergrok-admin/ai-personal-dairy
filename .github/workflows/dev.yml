@@ -15,6 +15,24 @@ jobs:
     name: Quick Checks
     runs-on: ubuntu-latest
 
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dairy
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dairy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,6 +67,11 @@ jobs:
 
       - name: Type Check
         run: pnpm run type-check
+
+      - name: Apply migrations and seed roles
+        run: |
+          pnpm --filter @diary/server exec prisma migrate deploy
+          pnpm --filter @diary/server run db:seed
 
       - name: Test
         run: pnpm run test

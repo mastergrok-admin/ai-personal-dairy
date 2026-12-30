@@ -1,6 +1,7 @@
 import { prisma } from "../models/prisma.js";
 import type { ReminderType, ReminderFrequency } from "@prisma/client";
 import { ValidationError } from "../utils/errors.js";
+import { dayInMonth, daysBetween, startOfDay } from "../utils/dates.js";
 
 export async function listReminders(userId: string, type?: string) {
   return prisma.reminder.findMany({
@@ -19,17 +20,19 @@ export async function getUpcomingReminders(userId: string) {
   });
 
   const now = new Date();
+  const today = startOfDay(now);
 
   return reminders
     .map((r) => {
       let daysLeft: number;
       if (r.recurringDay) {
-        const thisMonth = new Date(now.getFullYear(), now.getMonth(), r.recurringDay);
-        const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, r.recurringDay);
-        const target = thisMonth >= now ? thisMonth : nextMonth;
-        daysLeft = Math.ceil((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+        const year = now.getUTCFullYear();
+        const month = now.getUTCMonth() + 1;
+        const thisMonth = dayInMonth(year, month, r.recurringDay);
+        const target = thisMonth >= today ? thisMonth : dayInMonth(year, month + 1, r.recurringDay);
+        daysLeft = daysBetween(today, target);
       } else if (r.dueDate) {
-        daysLeft = Math.ceil((r.dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+        daysLeft = daysBetween(today, r.dueDate);
       } else {
         daysLeft = 999;
       }

@@ -1,123 +1,164 @@
+import type { Loan } from "@prisma/client";
 import { prisma } from "../models/prisma.js";
+import { dayInMonth, daysBetween, startOfDay } from "../utils/dates.js";
+import { listStocks } from "./stocks.js";
+
+const STALE_BALANCE_DAYS = 30;
+
+function formatDay(date: Date): string {
+  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+/** A loan still being repaid, whose EMI schedule covers `date`. */
+export function isEmiScheduled(
+  loan: Pick<Loan, "startDate" | "endDate" | "outstandingAmount">,
+  date: Date,
+): boolean {
+  return (
+    loan.outstandingAmount > 0n && loan.startDate < date && (!loan.endDate || loan.endDate >= date)
+  );
+}
 
 export async function getOverview(userId: string) {
-  // Fetch all data in parallel
-  const [bankAccounts, creditCards, loans, familyMembers] = await Promise.all([
+  const [netWorth, bankAccounts, creditCards, loans, familyMemberCount] = await Promise.all([
+    getNetWorth(userId),
     prisma.bankAccount.findMany({ where: { userId, isActive: true } }),
     prisma.creditCard.findMany({ where: { userId, isActive: true } }),
     prisma.loan.findMany({ where: { userId, isActive: true } }),
-    prisma.familyMember.findMany({ where: { userId } }),
+    prisma.familyMember.count({ where: { userId } }),
   ]);
 
-  // Calculate totals (BigInt to number conversion via Number())
-  const totalBankBalance = bankAccounts.reduce((sum, a) => sum + Number(a.balance), 0);
-  const totalCardDues = creditCards.reduce((sum, c) => sum + Number(c.currentDue), 0);
-  const totalLoanOutstanding = loans.reduce((sum, l) => sum + Number(l.outstandingAmount), 0);
-  const totalLoanEmi = loans.reduce((sum, l) => sum + Number(l.emiAmount), 0);
-
-  // Assets = bank balances (in paise), Liabilities = card dues + loan outstanding (in paise)
-  // Convert to rupees for response
-  const assets = totalBankBalance / 100;
-  const liabilities = (totalCardDues + totalLoanOutstanding) / 100;
-
-  // Upcoming dues — combine card dues and loan EMIs
   const now = new Date();
+  const today = startOfDay(now);
+  const month = now.getUTCMonth() + 1;
+  const year = now.getUTCFullYear();
 
-  function daysUntilDay(dayOfMonth: number): number {
-    const thisMonth = new Date(now.getFullYear(), now.getMonth(), dayOfMonth);
-    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, dayOfMonth);
-    const target = thisMonth >= now ? thisMonth : nextMonth;
-    return Math.ceil((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-  }
+  const sum = (values: bigint[]) => values.reduce((s, v) => s + Number(v), 0);
 
-  const upcomingDues = [
-    ...creditCards
-      .filter((c) => Number(c.currentDue) > 0)
-      .map((c) => ({
-        type: "credit_card" as const,
-        name: `${c.bankName} ${c.cardName}`,
-        amount: Number(c.currentDue) / 100,
-        dueDate: c.dueDate,
-        daysLeft: daysUntilDay(c.dueDate),
-      })),
-    ...loans.map((l) => ({
-      type: "loan" as const,
-      name: `${l.lenderName} ${l.loanType}`,
-      amount: Number(l.emiAmount) / 100,
-      dueDate: l.emiDueDate,
-      daysLeft: daysUntilDay(l.emiDueDate),
-    })),
-  ].sort((a, b) => a.daysLeft - b.daysLeft);
-
-  // Next due date info
-  const nextDue = upcomingDues[0] ?? null;
-
-  // Needs attention — stale bank balances (>30 days old)
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-  const currentDay = now.getDate();
-
+  type Due = {
+    type: "credit_card" | "loan";
+    name: string;
+    amount: number;
+    dueDate: number;
+    date: Date;
+    daysLeft: number;
+  };
+  const upcomingDues: Due[] = [];
   const needsAttention: Array<{
     type: "stale_balance" | "overdue";
     title: string;
     description: string;
     entityId: string;
     entityType: string;
-  }> = bankAccounts
-    .filter((a) => a.balanceUpdatedAt < thirtyDaysAgo)
-    .map((a) => {
-      const daysDiff = Math.floor((now.getTime() - a.balanceUpdatedAt.getTime()) / (1000 * 60 * 60 * 24));
-      return {
-        type: "stale_balance" as const,
-        title: `${a.bankName} balance is ${daysDiff} days old`,
-        description: "Tap to update",
-        entityId: a.id,
-        entityType: "bank_account",
-      };
-    });
+  }> = [];
 
-  // Overdue credit card dues
-  for (const card of creditCards) {
-    if (Number(card.currentDue) > 0 && card.dueDate < currentDay) {
+  for (const account of bankAccounts) {
+    const age = daysBetween(account.balanceUpdatedAt, now);
+    if (age > STALE_BALANCE_DAYS) {
       needsAttention.push({
-        type: "overdue" as const,
-        title: `${card.bankName} ${card.cardName} payment overdue`,
-        description: `Due date was ${card.dueDate}th, outstanding ₹${(Number(card.currentDue) / 100).toLocaleString("en-IN")}`,
+        type: "stale_balance",
+        title: `${account.bankName} balance is ${age} days old`,
+        description: "Update it to keep your net worth accurate",
+        entityId: account.id,
+        entityType: "bank_account",
+      });
+    }
+  }
+
+  for (const card of creditCards) {
+    if (card.currentDue <= 0n) continue;
+    const name = `${card.bankName} ${card.cardName}`;
+    const amount = Number(card.currentDue) / 100;
+    const dueThisMonth = dayInMonth(year, month, card.dueDate);
+    if (dueThisMonth < today) {
+      needsAttention.push({
+        type: "overdue",
+        title: `${name} payment overdue`,
+        description: `Was due on ${formatDay(dueThisMonth)}, outstanding ₹${amount.toLocaleString("en-IN")}`,
         entityId: card.id,
         entityType: "credit_card",
       });
     }
+    const date = dueThisMonth >= today ? dueThisMonth : dayInMonth(year, month + 1, card.dueDate);
+    upcomingDues.push({
+      type: "credit_card",
+      name,
+      amount,
+      dueDate: card.dueDate,
+      date,
+      daysLeft: daysBetween(today, date),
+    });
   }
 
-  // Overdue loan EMIs
   for (const loan of loans) {
-    if (loan.emiDueDate < currentDay) {
+    const name = `${loan.lenderName} ${loan.loanType}`;
+    const amount = Number(loan.emiAmount) / 100;
+    const dueThisMonth = dayInMonth(year, month, loan.emiDueDate);
+    const paidThisMonth =
+      loan.lastEmiPaidOn !== null &&
+      loan.lastEmiPaidOn.getUTCFullYear() === year &&
+      loan.lastEmiPaidOn.getUTCMonth() + 1 === month;
+
+    // A loan entered after this month's due date gets the benefit of the doubt
+    if (
+      dueThisMonth < today &&
+      !paidThisMonth &&
+      startOfDay(loan.createdAt) <= dueThisMonth &&
+      isEmiScheduled(loan, dueThisMonth)
+    ) {
       needsAttention.push({
-        type: "overdue" as const,
-        title: `${loan.lenderName} ${loan.loanType} EMI overdue`,
-        description: `Due date was ${loan.emiDueDate}th, EMI ₹${(Number(loan.emiAmount) / 100).toLocaleString("en-IN")}`,
+        type: "overdue",
+        title: `${name} EMI not marked as paid`,
+        description: `₹${amount.toLocaleString("en-IN")} was due on ${formatDay(dueThisMonth)}. Mark it paid on the Loans page`,
         entityId: loan.id,
         entityType: "loan",
       });
     }
+
+    const date =
+      dueThisMonth >= today && !paidThisMonth
+        ? dueThisMonth
+        : dayInMonth(year, month + 1, loan.emiDueDate);
+    if (isEmiScheduled(loan, date)) {
+      upcomingDues.push({
+        type: "loan",
+        name,
+        amount,
+        dueDate: loan.emiDueDate,
+        date,
+        daysLeft: daysBetween(today, date),
+      });
+    }
   }
 
+  upcomingDues.sort((a, b) => a.daysLeft - b.daysLeft);
+  const nextCardDue = upcomingDues.find((d) => d.type === "credit_card") ?? null;
+
+  const { assets, liabilities } = netWorth;
   return {
+    // Same figures as the Net Worth page, in rupees
     netWorth: {
-      total: assets - liabilities,
-      assets,
-      liabilities,
+      total: netWorth.netWorth / 100,
+      assets: Object.values(assets).reduce((s, v) => s + v, 0) / 100,
+      liabilities: Object.values(liabilities).reduce((s, v) => s + v, 0) / 100,
+    },
+    assetBreakdown: {
+      bankAndFD: assets.bankAndFD / 100,
+      investments: assets.investments / 100,
+      gold: assets.gold / 100,
+      properties: assets.properties / 100,
+      lentToOthers: assets.lentToOthers / 100,
     },
     quickStats: {
-      bankBalance: totalBankBalance / 100,
-      cardDues: totalCardDues / 100,
-      nextDueDate: nextDue ? `${nextDue.dueDate}` : null,
-      nextDueDays: nextDue ? nextDue.daysLeft : null,
-      loanEmiTotal: totalLoanEmi / 100,
-      familyMemberCount: familyMembers.length,
+      bankBalance: sum(bankAccounts.map((a) => a.balance)) / 100,
+      cardDues: sum(creditCards.map((c) => c.currentDue)) / 100,
+      nextDueDate: nextCardDue ? nextCardDue.date.toISOString() : null,
+      nextDueDays: nextCardDue ? nextCardDue.daysLeft : null,
+      loanEmiTotal:
+        sum(loans.filter((l) => l.outstandingAmount > 0n).map((l) => l.emiAmount)) / 100,
+      familyMemberCount,
     },
-    upcomingDues,
+    upcomingDues: upcomingDues.map(({ date: _date, ...due }) => due),
     needsAttention,
   };
 }
@@ -129,7 +170,7 @@ export async function getNetWorth(userId: string) {
   const monthStart = new Date(year, month - 1, 1);
   const monthEnd = new Date(year, month, 0, 23, 59, 59);
 
-  const [bankAccounts, loans, creditCards, lendings, incomes, expenses, mfs, ppf, epf, nps, po, sgb, gold, properties] = await Promise.all([
+  const [bankAccounts, loans, creditCards, lendings, incomes, expenses, mfs, ppf, epf, nps, po, sgb, gold, properties, stocks] = await Promise.all([
     prisma.bankAccount.findMany({
       where: { userId, isActive: true },
       include: { fixedDeposits: { where: { isActive: true, status: "active" } } },
@@ -154,6 +195,7 @@ export async function getNetWorth(userId: string) {
     prisma.sGBHolding.findMany({ where: { userId, isActive: true } }),
     prisma.goldHolding.findMany({ where: { userId, isActive: true } }),
     prisma.property.findMany({ where: { userId, isActive: true } }),
+    listStocks(userId),
   ]);
 
   // Assets
@@ -180,7 +222,9 @@ export async function getNetWorth(userId: string) {
   const goldValue = gold.reduce((s, l) => s + (l.weightGrams * Number(l.currentPricePerGram)), 0);
   const propertyValue = properties.reduce((s, l) => s + Number(l.currentValue), 0);
 
-  const investments = mfValue + ppfValue + epfValue + npsValue + poValue + sgbValue;
+  const stockValue = stocks.reduce((s, h) => s + h.currentValue, 0);
+
+  const investments = stockValue + mfValue + ppfValue + epfValue + npsValue + poValue + sgbValue;
 
   const lentToOthers = lendings
     .filter((l) => l.direction === "lent" && l.status !== "settled")

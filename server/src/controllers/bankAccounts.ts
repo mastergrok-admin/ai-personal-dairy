@@ -12,6 +12,7 @@ const createSchema = z.object({
   accountNumberLast4: z.string().length(4),
   ifscCode: z.string().max(11).optional(),
   balance: z.number().min(0),
+  isEmergencyFund: z.boolean().optional(),
 });
 
 const updateSchema = z.object({
@@ -21,6 +22,7 @@ const updateSchema = z.object({
   ifscCode: z.string().max(11).optional(),
   isActive: z.boolean().optional(),
   balance: z.number().min(0).optional(),
+  isEmergencyFund: z.boolean().optional(),
 });
 
 const balanceSchema = z.object({

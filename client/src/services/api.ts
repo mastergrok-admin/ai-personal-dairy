@@ -130,3 +130,23 @@ export const api = {
   delete: <T>(endpoint: string, options?: RequestOptions) =>
     request<T>(endpoint, { method: "DELETE", ...options }),
 };
+
+export type ApiResult<T> = { success: true; data: T } | { success: false; error: string };
+
+/**
+ * Like `api`, but never throws: failures are toasted (unless `silent`) and
+ * returned, so callers can always clear their loading state.
+ */
+export async function apiResult<T>(
+  endpoint: string,
+  { silent, ...options }: RequestOptions = {},
+): Promise<ApiResult<T>> {
+  try {
+    const res = await request<{ data: T }>(endpoint, { ...options, silent: true });
+    return { success: true, data: res.data };
+  } catch (err) {
+    const error = err instanceof Error ? err.message : "Something went wrong";
+    if (!silent) toast.error(error);
+    return { success: false, error };
+  }
+}

@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { api } from "@/services/api";
 import { formatINR } from "@/utils/format";
 import type { ApiResponse, DashboardOverview } from "@diary/shared";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
+import { AssetAllocation } from "@/components/features/dashboard/AssetAllocation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -19,9 +21,16 @@ function NetWorthCard({ netWorth }: { netWorth: DashboardOverview["netWorth"] })
         />
       </p>
       <div className="mt-3 flex items-center gap-2">
-        <span className="inline-flex items-center gap-1 rounded-full bg-green-500/20 px-2.5 py-0.5 text-xs font-semibold text-green-300">
-          ▲ assets ahead
-        </span>
+        {netWorth.total !== 0 && (
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+              netWorth.total > 0 ? "bg-green-500/20 text-green-300" : "bg-red-500/20 text-red-200",
+            )}
+          >
+            {netWorth.total > 0 ? "▲ You own more than you owe" : "▼ You owe more than you own"}
+          </span>
+        )}
       </div>
       <div className="mt-4 flex gap-6">
         <div>
@@ -146,6 +155,12 @@ function UpcomingDues({ dues }: { dues: DashboardOverview["upcomingDues"] }) {
   );
 }
 
+const ENTITY_ROUTES: Record<string, string> = {
+  bank_account: "/bank-accounts",
+  credit_card: "/credit-cards",
+  loan: "/loans",
+};
+
 function NeedsAttention({ items }: { items: DashboardOverview["needsAttention"] }) {
   if (items.length === 0) {
     return (
@@ -170,12 +185,12 @@ function NeedsAttention({ items }: { items: DashboardOverview["needsAttention"] 
               <p className="text-xs text-amber-700 mt-0.5">{item.description}</p>
             </div>
             {item.entityId && item.entityType && (
-              <a
-                href={`/${item.entityType}`}
+              <Link
+                to={ENTITY_ROUTES[item.entityType] ?? "/overview"}
                 className="shrink-0 text-xs font-medium text-amber-700 underline hover:text-amber-900"
               >
-                Tap to update
-              </a>
+                Review
+              </Link>
             )}
           </li>
         ))}
@@ -244,6 +259,16 @@ function OverviewPage() {
       <NetWorthCard netWorth={data.netWorth} />
 
       <QuickStatsRow quickStats={data.quickStats} />
+
+      <AssetAllocation
+        assets={{
+          bankAndFD: data.assetBreakdown.bankAndFD * 100,
+          investments: data.assetBreakdown.investments * 100,
+          gold: data.assetBreakdown.gold * 100,
+          properties: data.assetBreakdown.properties * 100,
+          lentToOthers: data.assetBreakdown.lentToOthers * 100,
+        }}
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <UpcomingDues dues={data.upcomingDues} />

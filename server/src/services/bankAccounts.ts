@@ -35,6 +35,7 @@ export async function createBankAccount(
     accountNumberLast4: string;
     ifscCode?: string;
     balance: bigint;
+    isEmergencyFund?: boolean;
   },
 ) {
   return prisma.bankAccount.create({
@@ -61,6 +62,7 @@ export async function updateBankAccount(
     isActive?: boolean;
     balance?: bigint;
     balanceUpdatedAt?: Date;
+    isEmergencyFund?: boolean;
   },
 ) {
   return prisma.bankAccount.update({

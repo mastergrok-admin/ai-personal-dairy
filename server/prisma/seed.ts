@@ -44,6 +44,13 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
   Family: ["diary.read_shared"],
 };
 
+// Published fallback passwords are for local development only
+const isProduction = process.env.NODE_ENV === "production";
+
+function seedPassword(envVar: string, devFallback: string): string | null {
+  return process.env[envVar] || (isProduction ? null : devFallback);
+}
+
 async function main() {
   console.log("Seeding database...");
 
@@ -98,8 +105,12 @@ async function main() {
     where: { roleId: adminRole.id },
   });
 
-  if (!existingAdmin) {
-    const password = process.env.ADMIN_SEED_PASSWORD || "Admin@123456";
+  const password = seedPassword("ADMIN_SEED_PASSWORD", "Admin@123456");
+  if (existingAdmin) {
+    console.log("Admin user already exists, skipping");
+  } else if (!password) {
+    console.warn("ADMIN_SEED_PASSWORD is not set — skipping admin user creation");
+  } else {
     const passwordHash = await bcrypt.hash(password, 12);
 
     const admin = await prisma.user.create({
@@ -116,19 +127,17 @@ async function main() {
     });
 
     console.log(`Created admin user: admin@diary.app`);
-  } else {
-    console.log("Admin user already exists, skipping");
   }
 
-  // Create default user if none exists
+  // Create default user if none exists (in production, only when USER_SEED_PASSWORD is set)
   const userRole = await prisma.role.findUnique({ where: { name: "User" } });
-  if (userRole) {
+  const userPassword = seedPassword("USER_SEED_PASSWORD", "User@123456");
+  if (userRole && userPassword) {
     const existingUser = await prisma.user.findUnique({
       where: { email: "user@diary.app" },
     });
 
     if (!existingUser) {
-      const userPassword = process.env.USER_SEED_PASSWORD || "User@123456";
       const userPasswordHash = await bcrypt.hash(userPassword, 12);
 
       const user = await prisma.user.create({
@@ -145,7 +154,7 @@ async function main() {
         data: { userId: user.id, roleId: userRole.id },
       });
 
-      console.log(`Created default user: user@diary.app (password: User@123456)`);
+      console.log("Created default user: user@diary.app");
     } else {
       console.log("Default user already exists, skipping");
     }

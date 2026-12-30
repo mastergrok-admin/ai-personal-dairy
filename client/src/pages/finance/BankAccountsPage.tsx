@@ -28,6 +28,7 @@ interface EditFormState {
   accountType: "savings" | "current";
   accountNumberLast4: string;
   ifscCode: string;
+  isEmergencyFund: boolean;
   balance: string;
 }
 
@@ -55,6 +56,7 @@ const defaultEditForm: EditFormState = {
   accountType: "savings",
   accountNumberLast4: "",
   ifscCode: "",
+  isEmergencyFund: false,
   balance: "",
 };
 
@@ -307,6 +309,7 @@ function BankAccountsPage() {
       accountType: account.accountType,
       accountNumberLast4: account.accountNumberLast4,
       ifscCode: account.ifscCode ?? "",
+      isEmergencyFund: account.isEmergencyFund,
       balance: (Number(account.balance) / 100).toFixed(0),
     });
   }
@@ -327,6 +330,7 @@ function BankAccountsPage() {
           accountType: editForm.accountType,
           accountNumberLast4: editForm.accountNumberLast4,
           ifscCode: editForm.ifscCode || undefined,
+          isEmergencyFund: editForm.isEmergencyFund,
           balance: balanceNum,
         }
       );
@@ -749,6 +753,15 @@ function BankAccountsPage() {
             />
           </div>
 
+          <label className="col-span-2 flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+            <input
+              type="checkbox"
+              checked={editForm.isEmergencyFund}
+              onChange={(e) => setEditForm((f) => ({ ...f, isEmergencyFund: e.target.checked }))}
+            />
+            Count this balance towards my emergency fund
+          </label>
+
           <div className="col-span-2 flex justify-end gap-3 pt-2">
             <button
               type="button"
@@ -915,6 +928,11 @@ function BankAccountsPage() {
                         >
                           {account.accountType === "savings" ? "Savings" : "Current"}
                         </span>
+                        {account.isEmergencyFund && (
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">
+                            Emergency fund
+                          </span>
+                        )}
                       </div>
 
                       <p className="text-sm text-slate-400">

@@ -7,6 +7,7 @@ router.use(authenticate);
 
 router.get("/", ctrl.get);
 router.get("/vs-actual", ctrl.vsActual);
+router.get("/emergency-fund", ctrl.emergencyFund);
 router.post("/", ctrl.create);
 router.put("/:id", ctrl.update);
 

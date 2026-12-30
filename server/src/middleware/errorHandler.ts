@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { AppError } from "../utils/errors.js";
 import { env } from "../config/env.js";
 
@@ -25,6 +26,18 @@ export function errorHandler(
       error: err.errors.map((e) => e.message).join(", "),
     });
     return;
+  }
+
+  // Known database errors
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (err.code === "P2002") {
+      res.status(409).json({ success: false, error: "A record for this already exists" });
+      return;
+    }
+    if (err.code === "P2025") {
+      res.status(404).json({ success: false, error: "Not found" });
+      return;
+    }
   }
 
   // Unknown / programming errors

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { Menu, Sun, Moon } from "lucide-react";
@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import { VerificationBanner } from "@/components/features/auth/VerificationBanner";
 import { CommandPalette } from "@/components/ui/command-palette";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 function greeting() {
@@ -70,6 +71,7 @@ function SidebarLayout() {
             <button
               onClick={() => setSidebarOpen(true)}
               className="rounded-md p-2 text-slate-500 hover:bg-slate-100 dark:text-white/50 dark:hover:bg-white/5 lg:hidden"
+              aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -114,7 +116,9 @@ function SidebarLayout() {
         {/* Page content */}
         <main className="p-4 lg:p-6">
           {showVerificationBanner && <VerificationBanner />}
-          <Outlet />
+          <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 

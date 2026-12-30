@@ -30,15 +30,21 @@ ai-personal-dairy/
 │   │   │   ├── common/              # Reusable UI (Button, Input, Modal)
 │   │   │   ├── features/
 │   │   │   │   ├── auth/            # LoginForm, RegisterForm, OAuthButtons, ProtectedRoute
+│   │   │   │   ├── dashboard/       # AssetAllocation, EmergencyFundCard
 │   │   │   │   └── admin/           # UserTable, RoleManager, PermissionManager
-│   │   │   ├── ui/                  # Primitive UI: command-palette, modal, skeleton, animated-counter, etc.
+│   │   │   ├── ui/                  # Primitive UI: command-palette, modal, page-kit, styles, skeleton, etc.
 │   │   │   └── layout/              # Header, Layout
+│   │   ├── lib/
+│   │   │   ├── navigation.ts        # Nav groups shared by the sidebar and Ctrl+K
+│   │   │   └── utils.ts             # cn()
 │   │   ├── hooks/
+│   │   │   ├── useApiData.ts        # GET + loading state + reload
 │   │   │   ├── useAuth.tsx          # Auth context, provider, and hook
 │   │   │   └── useTheme.tsx         # Dark/light mode via localStorage key "theme" and document.documentElement.classList
 │   │   ├── pages/
 │   │   │   ├── admin/               # AdminUsersPage, AdminRolesPage, AdminPermissionsPage
-│   │   │   ├── finance/             # FamilyPage, RemindersPage, ..., BudgetPage, GoalsPage, VehiclesPage
+│   │   │   ├── finance/             # FamilyPage, RemindersPage, ..., BudgetPage, GoalsPage, VehiclesPage,
+│   │   │   │                        # CalendarPage, StocksPage, GSTPage, SalarySlipsPage, DocumentsPage, SubscriptionsPage
 │   │   │   ├── HomePage.tsx
 │   │   │   ├── LoginPage.tsx
 │   │   │   ├── RegisterPage.tsx
@@ -96,6 +102,9 @@ ai-personal-dairy/
 │   │   ├── types/
 │   │   │   └── passport-microsoft.d.ts  # Type declarations for passport-microsoft
 │   │   ├── utils/
+│   │   │   ├── dates.ts            # UTC day arithmetic, month clamping, fiscal year
+│   │   │   ├── money.ts            # Rupees → paise
+│   │   │   ├── ownership.ts        # assertFamilyMember()
 │   │   │   └── params.ts           # Route param type helper
 │   │   ├── app.ts                  # Express app setup (middleware, routes)
 │   │   └── index.ts                # Server entry point
@@ -173,10 +182,10 @@ ai-personal-dairy/
 | **Invite** | id, email, token, roleId?, invitedById, status (pending/accepted/expired), expiresAt | User/admin invite with optional role pre-assignment |
 | **AppSetting** | key, value | Key-value store for app-level feature flags |
 | **FamilyMember** | id, userId, name, relationship (self/spouse/parent/child/sibling/other) | Family member profile linked to financial accounts |
-| **BankAccount** | id, userId, familyMemberId, bankName, accountType (savings/current), accountNumberLast4, ifscCode?, balance (BigInt paise), balanceUpdatedAt, isActive | Bank account with balance tracking |
+| **BankAccount** | id, userId, familyMemberId, bankName, accountType (savings/current), accountNumberLast4, ifscCode?, balance (BigInt paise), balanceUpdatedAt, isEmergencyFund, isActive | Bank account with balance tracking |
 | **FixedDeposit** | id, userId, bankAccountId, fdReferenceNumberLast4?, principalAmount (BigInt paise), interestRate (Float %), tenureMonths (Int), startDate, maturityDate, maturityAmount (BigInt paise, auto-calculated), autoRenewal, status (active/matured/broken), isActive | FD linked to a bank account; maturity amount derived via quarterly compounding |
 | **CreditCard** | id, userId, familyMemberId, bankName, cardName, cardNumberLast4, creditLimit, currentDue, minimumDue (all BigInt paise), dueDate, billingCycleDate, isActive | Credit card with due date tracking |
-| **Loan** | id, userId, familyMemberId, lenderName, loanType (home/car/personal/education/gold/other), principalAmount, outstandingAmount, emiAmount (BigInt paise), interestRate, tenureMonths, startDate, endDate?, emiDueDate, isActive | Loan with EMI tracking |
+| **Loan** | id, userId, familyMemberId, lenderName, loanType (home/car/personal/education/gold/other), principalAmount, outstandingAmount, emiAmount (BigInt paise), interestRate, tenureMonths, startDate, endDate?, emiDueDate, lastEmiPaidOn?, isActive | Loan with EMI tracking; an EMI counts as paid when `lastEmiPaidOn` falls in the current month |
 | **Reminder** | id, userId, type (credit_card_due/loan_emi/balance_update/custom), title, description?, linkedEntityId?, linkedEntityType?, dueDate?, recurringDay?, frequency (once/monthly/quarterly/yearly), isActive | Auto-generated and custom reminders |
 | **Income** | id, userId, familyMemberId, source (salary/business/rental/freelance/agricultural/pension/other), amount (BigInt paise), month (1–12), year, fiscalYear (e.g. "2025-26"), description?, isActive | Income entry per source per month; upserts on duplicate month+source |
 | **Expense** | id, userId, familyMemberId, category (groceries/vegetables_fruits/fuel/transport/school_fees/medical/utilities/internet_mobile/religious/eating_out/clothing/rent/household/other), amount (BigInt paise), date, description?, isActive | Individual expense with category |
@@ -201,6 +210,13 @@ ai-personal-dairy/
 | **FinancialGoal** | id, userId, name, category (home_purchase/vehicle/education/wedding/retirement/emergency_fund/travel/medical/other), targetAmount, targetDate, currentAmount, notes?, isAchieved, isActive | Long-term financial goal tracker |
 | **Vehicle** | id, userId, familyMemberId, vehicleType (car/two_wheeler/commercial/tractor/other), make, model, yearOfManufacture, registrationLast4?, fuelType (petrol/diesel/cng/electric/hybrid/other), purchaseDate?, purchasePrice?, currentValue, linkedLoanId?, insurancePolicyId?, pucExpiryDate?, rcRenewalDate?, notes?, isActive | Vehicle details with maintenance tracking |
 | **VehicleService** | id, vehicleId, date, odometer?, serviceCentre?, cost (BigInt paise), description? | Maintenance/service history for a vehicle |
+| **StockHolding** | id, userId, familyMemberId, companyName, tickerSymbol, exchange (nse/bse), brokerName?, dematLast4?, currentPrice (BigInt paise), priceUpdatedAt, isActive | Listed stock; price updated manually |
+| **StockTransaction** | id, holdingId, type (buy/sell/dividend/bonus/split), quantity (Float; for splits, new shares per old share), price (BigInt paise), date, brokerage (BigInt paise), notes? | Replayed in date order to derive units, average cost, realized and unrealized P&L |
+| **BusinessProfile** | id, userId (unique), businessName, gstNumber?, pan? (last 4), isComposition | Business details for GST |
+| **GSTEntry** | id, userId, month, year, fiscalYear, turnover, taxableValue, cgst, sgst, igst, itcClaimed, netGstPayable (all BigInt paise), filed, filedDate?, notes? | Monthly GST record, unique per user + month; `netGstPayable` computed by the server |
+| **SalarySlip** | id, userId, familyMemberId, month, year, employerName, grossSalary, basic, hra, specialAllow, otherAllow, pfDeduction, professionalTax, tdsDeducted, otherDeductions, netTakeHome (all BigInt paise) | Unique per member + month; hard-deleted so the month can be re-added |
+| **DocumentRecord** | id, userId, familyMemberId?, documentType, name, referenceNumber?, issueDate?, expiryDate?, physicalLocation?, digitalHint?, notes?, isActive | Where a document is kept and when it expires (no file storage) |
+| **Subscription** | id, userId, name, category, amount (BigInt paise per cycle), billingCycle (monthly/quarterly/half_yearly/annual), nextDueDate, dueDay, autoPay, notes?, isActive | Recurring bill; `dueDay` keeps month-end dates stable across short months |
 
 
 ### Default Roles & Permissions
@@ -370,7 +386,7 @@ main.tsx
 | GET | `/` | Yes | List accounts (filterable by `?familyMemberId=`) |
 | POST | `/` | Yes | Create bank account |
 | GET | `/:id` | Yes | Get account detail |
-| PUT | `/:id` | Yes | Update account (body: bankName?, accountType?, accountNumberLast4?, ifscCode?, isActive?, balance? in rupees) |
+| PUT | `/:id` | Yes | Update account (body: bankName?, accountType?, accountNumberLast4?, ifscCode?, isActive?, isEmergencyFund?, balance? in rupees) |
 | DELETE | `/:id` | Yes | Soft-delete (set isActive=false) |
 | — | — | — | Response includes embedded `fixedDeposits[]` array (active FDs only) |
 
@@ -401,6 +417,7 @@ main.tsx
 | POST | `/` | Yes | Create loan |
 | GET | `/:id` | Yes | Get loan detail |
 | PUT | `/:id` | Yes | Update loan |
+| PUT | `/:id/emi-paid` | Yes | Mark this month's EMI paid or unpaid (body: `{ paid: boolean }`) |
 | DELETE | `/:id` | Yes | Soft-delete |
 
 ### Income — `/api/income/`
@@ -528,7 +545,7 @@ main.tsx
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/overview` | Yes | Aggregated net worth, stats, upcoming dues, alerts |
+| GET | `/overview` | Yes | Net worth and asset breakdown (same calculation as `/net-worth`, in rupees), stats, upcoming dues, alerts |
 | GET | `/net-worth` | Yes | Full net worth breakdown + monthly P&L (income, expenses, savings rate) |
 
 ### Reminders — `/api/reminders/`
@@ -585,6 +602,7 @@ main.tsx
 | GET | `/vs-actual?month=4&year=2026` | Yes | Budget vs Actual comparison with variances |
 | POST | `/` | Yes | Create budget (supports `copyFromMonth`) |
 | PUT | `/:id` | Yes | Update budget items |
+| GET | `/emergency-fund` | Yes | Balance of accounts flagged `isEmergencyFund` against average spending in the last 3 complete months; target 6 months |
 
 ### Financial Goals — /api/goals/
 
@@ -606,6 +624,67 @@ main.tsx
 | GET | `/:id/service` | Yes | Get service history for vehicle |
 | POST | `/:id/service` | Yes | Add service record |
 | DELETE | `/:id/service/:serviceId` | Yes | Remove service record |
+
+### Stocks — /api/stocks/
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/` | Yes | Holdings with transactions, average cost and P&L |
+| GET | `/summary` | Yes | Portfolio totals |
+| POST | `/` | Yes | Create holding |
+| PUT | `/:id` | Yes | Update name, broker or current price |
+| DELETE | `/:id` | Yes | Soft delete |
+| GET | `/:id/transactions` | Yes | Transaction history |
+| POST | `/:id/transactions` | Yes | Add transaction (400 if it sells more than was held) |
+| DELETE | `/:id/transactions/:txId` | Yes | Remove transaction (400 if later sales depend on it) |
+
+### GST — /api/gst/
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/profile` | Yes | Business profile, or `null` |
+| PUT | `/profile` | Yes | Create or update business profile |
+| GET | `/entries?fiscalYear=2025-26` | Yes | Monthly entries |
+| POST | `/entries` | Yes | Create entry (409 if the month exists) |
+| PUT | `/entries/:id` | Yes | Update entry or filing status |
+| DELETE | `/entries/:id` | Yes | Delete entry |
+| GET | `/summary?fiscalYear=2025-26` | Yes | Annual totals, months filed, entries |
+
+### Salary Slips — /api/salary-slips/
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/?fiscalYear=2025-26` | Yes | List slips (all years if omitted) |
+| GET | `/summary?fiscalYear=2025-26` | Yes | Totals overall and per member |
+| POST | `/` | Yes | Create slip; `netTakeHome` defaults to gross minus deductions (409 if the month exists) |
+| PUT | `/:id` | Yes | Update slip |
+| DELETE | `/:id` | Yes | Delete slip |
+
+### Documents — /api/documents/
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/?type=passport` | Yes | List by expiry date, with `daysUntilExpiry`, `expired`, `expiringSoon` (60 days) |
+| POST | `/` | Yes | Create record |
+| PUT | `/:id` | Yes | Update record (send `null` to clear a date) |
+| DELETE | `/:id` | Yes | Soft delete |
+
+### Subscriptions — /api/subscriptions/
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/` | Yes | List with `daysUntilDue`, `dueSoon`, `monthlyEquivalent` |
+| GET | `/summary` | Yes | Monthly and annual spend |
+| POST | `/` | Yes | Create subscription |
+| PUT | `/:id` | Yes | Update subscription |
+| POST | `/:id/renew` | Yes | Advance `nextDueDate` by one billing cycle |
+| DELETE | `/:id` | Yes | Soft delete |
+
+### Calendar — /api/calendar/
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/?month=4&year=2026` | Yes | Dated events from every module (card bills, EMIs, SIPs, chit funds, maturities, premiums, subscriptions, GST, reminders, goals, vehicles, documents, lending) with in/out totals |
 
 
 ## Package Dependencies
@@ -669,7 +748,8 @@ Turborepo ensures `@diary/shared` is built before the dependent packages.
 | `MICROSOFT_CLIENT_ID` | `` | Microsoft OAuth client ID (optional) |
 | `MICROSOFT_CLIENT_SECRET` | `` | Microsoft OAuth client secret (optional) |
 | `MICROSOFT_CALLBACK_URL` | `http://localhost:4000/api/auth/microsoft/callback` | Microsoft OAuth redirect URI |
-| `ADMIN_SEED_PASSWORD` | `Admin@123456` | Initial admin password for seed |
+| `ADMIN_SEED_PASSWORD` | `Admin@123456` (development only) | Initial admin password. In production the admin is not created unless this is set |
+| `USER_SEED_PASSWORD` | `User@123456` (development only) | Password for the seeded `user@diary.app`. In production that user is not created unless this is set |
 | `SMTP_HOST` | `` | SMTP server hostname (e.g., `smtp.gmail.com`). If empty, emails log to console. |
 | `SMTP_PORT` | `587` | SMTP port |
 | `SMTP_USER` | `` | SMTP username |
@@ -715,3 +795,5 @@ Production deployments from `main` or `hotfix/*` branches automatically create:
 3. **Type Check** — TypeScript strict mode (`pnpm run type-check`)
 4. **Build** — Client (Vite) + Server (tsc) (`pnpm run build`)
 5. **Tests** — Vitest across all workspaces (`pnpm run test`)
+
+The test job starts a PostgreSQL service, applies migrations and seeds roles before running the server tests.

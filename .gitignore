@@ -11,9 +11,9 @@ build/
 .turbo/
 
 # Environment
-# .env
-# .env.local
-# .env.production
+server/.env
+.env.local
+.env.production
 
 # IDE
 .vscode/
