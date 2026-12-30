@@ -5,6 +5,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { NotFoundError } from "../utils/errors.js";
 import type { AuthenticatedRequest } from "../middleware/authenticate.js";
 import { getParam } from "../utils/params.js";
+import { dateString } from "../utils/validation.js";
 
 const createSchema = z.object({
   familyMemberId: z.string().min(1),
@@ -15,8 +16,8 @@ const createSchema = z.object({
   emiAmount: z.number().min(0),
   interestRate: z.number().min(0),
   tenureMonths: z.number().int().min(1),
-  startDate: z.string(),
-  endDate: z.string().optional(),
+  startDate: dateString,
+  endDate: dateString.optional(),
   emiDueDate: z.number().int().min(1).max(31),
 });
 
@@ -28,8 +29,8 @@ const updateSchema = z.object({
   emiAmount: z.number().min(0).optional(),
   interestRate: z.number().min(0).optional(),
   tenureMonths: z.number().int().min(1).optional(),
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
+  startDate: dateString.optional(),
+  endDate: dateString.optional(),
   emiDueDate: z.number().int().min(1).max(31).optional(),
   isActive: z.boolean().optional(),
 });

@@ -1,5 +1,6 @@
 import { prisma } from "../models/prisma.js";
 import type { VehicleType, FuelType } from "@prisma/client";
+import { assertFamilyMember, assertInsurancePolicy, assertLoan } from "../utils/ownership.js";
 
 function daysUntil(date: Date | null): number | null {
   if (!date) return null;
@@ -9,10 +10,10 @@ function daysUntil(date: Date | null): number | null {
 async function resolveLinkedEntities(vehicle: any) {
   const [linkedLoan, linkedInsurance] = await Promise.all([
     vehicle.linkedLoanId
-      ? prisma.loan.findUnique({ where: { id: vehicle.linkedLoanId } })
+      ? prisma.loan.findFirst({ where: { id: vehicle.linkedLoanId, userId: vehicle.userId } })
       : Promise.resolve(null),
     vehicle.insurancePolicyId
-      ? prisma.insurancePolicy.findUnique({ where: { id: vehicle.insurancePolicyId } })
+      ? prisma.insurancePolicy.findFirst({ where: { id: vehicle.insurancePolicyId, userId: vehicle.userId } })
       : Promise.resolve(null),
   ]);
 
@@ -69,6 +70,9 @@ export async function createVehicle(
     notes?: string;
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
+  if (data.linkedLoanId) await assertLoan(userId, data.linkedLoanId);
+  if (data.insurancePolicyId) await assertInsurancePolicy(userId, data.insurancePolicyId);
   const vehicle = await prisma.vehicle.create({
     data: {
       userId,
@@ -108,6 +112,8 @@ export async function updateVehicle(
     notes?: string;
   }
 ) {
+  if (data.linkedLoanId) await assertLoan(userId, data.linkedLoanId);
+  if (data.insurancePolicyId) await assertInsurancePolicy(userId, data.insurancePolicyId);
   const vehicle = await prisma.vehicle.update({
     where: { id, userId },
     data: {

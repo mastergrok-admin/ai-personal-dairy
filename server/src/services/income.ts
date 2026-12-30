@@ -1,5 +1,6 @@
 import { prisma } from "../models/prisma.js";
 import { toFiscalYear } from "@diary/shared";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 export async function listIncome(
   userId: string,
@@ -44,6 +45,7 @@ export async function createIncome(
     description?: string;
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   const fiscalYear = toFiscalYear(data.month, data.year);
   return prisma.income.upsert({
     where: {

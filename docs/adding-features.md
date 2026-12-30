@@ -266,7 +266,8 @@ Never call `fetch` with `VITE_API_URL` directly: it already ends in `/api`, and 
 
 - `utils/dates.ts`: use these for anything date-based. Dates are stored as UTC midnight.
 - `utils/money.ts`: `toPaise()` for rupee input.
-- `utils/ownership.ts`: call `assertFamilyMember(userId, id)` before saving a `familyMemberId` from a request.
+- `utils/ownership.ts`: call `assertFamilyMember(userId, id)` before saving a `familyMemberId` from a request. Use `assertBankAccount`, `assertLoan` and `assertInsurancePolicy` the same way for those ids.
+- `utils/asyncHandler.ts`: wrap every async controller in it. Express 4 does not catch rejected promises, so an unwrapped handler that throws stops the server.
 
 ---
 

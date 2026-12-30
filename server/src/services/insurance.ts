@@ -1,5 +1,6 @@
 import { prisma } from "../models/prisma.js";
 import type { InsuranceType, PremiumFrequency } from "@prisma/client";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 function withRenewalInfo(policy: any) {
   const daysUntilRenewal = Math.ceil(
@@ -33,6 +34,7 @@ export async function createInsurance(
     notes?: string;
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   const policy = await prisma.insurancePolicy.create({
     data: {
       userId,

@@ -1,5 +1,5 @@
 import { prisma } from "../models/prisma.js";
-import type { Relationship } from "@prisma/client";
+import { Prisma, type Relationship } from "@prisma/client";
 import { ConflictError } from "../utils/errors.js";
 
 export async function ensureSelfMember(userId: string) {
@@ -76,5 +76,13 @@ export async function deleteFamilyMember(id: string, userId: string) {
     throw new ConflictError("Cannot delete a family member with linked accounts. Remove their accounts first.");
   }
 
-  return prisma.familyMember.delete({ where: { id } });
+  try {
+    return await prisma.familyMember.delete({ where: { id } });
+  } catch (error) {
+    // Foreign key violation: cards, loans, investments etc. still point at this member
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
+      throw new ConflictError("Cannot delete a family member who still has financial records.");
+    }
+    throw error;
+  }
 }

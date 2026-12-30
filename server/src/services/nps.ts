@@ -1,5 +1,6 @@
 import { prisma } from "../models/prisma.js";
 import type { NPSTier } from "@prisma/client";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 export async function listNPS(userId: string) {
   return prisma.nPSAccount.findMany({
@@ -19,6 +20,7 @@ export async function createNPS(
     currentCorpus?: number;
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   return prisma.nPSAccount.create({
     data: {
       userId,

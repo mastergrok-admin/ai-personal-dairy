@@ -1,5 +1,6 @@
 import { prisma } from "../models/prisma.js";
 import type { FDStatus } from "@prisma/client";
+import { assertBankAccount } from "../utils/ownership.js";
 
 export async function listFixedDeposits(userId: string, bankAccountId: string) {
   return prisma.fixedDeposit.findMany({
@@ -29,6 +30,7 @@ export async function createFixedDeposit(
     status: FDStatus;
   },
 ) {
+  await assertBankAccount(userId, data.bankAccountId);
   return prisma.fixedDeposit.create({
     data: { ...data, userId },
   });

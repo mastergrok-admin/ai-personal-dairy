@@ -19,7 +19,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ConflictError, UnauthorizedError, NotFoundError, ValidationError } from "../utils/errors.js";
 import { generateVerificationToken, verifyEmail as verifyEmailService, resendVerification } from "../services/verification.js";
 import { sendWelcomeEmail, sendVerificationEmail } from "../services/email.js";
-import { markInviteAccepted } from "../services/invites.js";
+import { acceptInvite, markInviteAccepted } from "../services/invites.js";
 
 const registerSchema = z.object({
   name: z.string().min(1).max(100),
@@ -43,6 +43,12 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
     throw new ConflictError("Email already registered");
   }
 
+  // Validate the invite before creating the account: it must be live and sent to this email
+  const invite = data.inviteToken ? await acceptInvite(data.inviteToken) : null;
+  if (invite && invite.email.toLowerCase() !== data.email.toLowerCase()) {
+    throw new ValidationError("This invite was sent to a different email address");
+  }
+
   const passwordHash = await hashPassword(data.password);
   const user = await prisma.user.create({
     data: {
@@ -61,18 +67,15 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
   void sendWelcomeEmail({ name: user.name, email: user.email });
 
   // Handle invite token — assign invited role if present
-  if (data.inviteToken) {
-    const invite = await prisma.invite.findUnique({
-      where: { token: data.inviteToken, status: "pending" },
-    });
-    if (invite?.roleId) {
+  if (invite) {
+    if (invite.roleId) {
       await prisma.userRole.upsert({
         where: { userId_roleId: { userId: user.id, roleId: invite.roleId } },
         update: {},
         create: { userId: user.id, roleId: invite.roleId },
       });
     }
-    await markInviteAccepted(data.email);
+    await markInviteAccepted(invite.email);
   }
 
   const accessToken = generateAccessToken(user.id, user.email);

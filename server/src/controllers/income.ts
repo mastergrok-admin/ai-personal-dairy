@@ -3,6 +3,7 @@ import { z } from "zod";
 import * as incomeService from "../services/income.js";
 import type { AuthenticatedRequest } from "../middleware/authenticate.js";
 import { getParam } from "../utils/params.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
 const INCOME_SOURCES = ["salary","business","rental","freelance","agricultural","pension","other"] as const;
 
@@ -20,40 +21,40 @@ const updateSchema = z.object({
   description: z.string().max(200).optional(),
 });
 
-export async function list(req: Request, res: Response) {
+export const list = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
   const { fiscalYear, familyMemberId } = req.query as Record<string, string | undefined>;
   const data = await incomeService.listIncome(userId, fiscalYear, familyMemberId);
   res.json({ success: true, data });
-}
+});
 
-export async function summary(req: Request, res: Response) {
+export const summary = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
   const { fiscalYear } = req.query as { fiscalYear?: string };
   if (!fiscalYear) return res.status(400).json({ success: false, error: "fiscalYear is required" });
   const data = await incomeService.getIncomeSummary(userId, fiscalYear);
   res.json({ success: true, data });
-}
+});
 
-export async function create(req: Request, res: Response) {
+export const create = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
   const parsed = createSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.message });
   const data = await incomeService.createIncome(userId, parsed.data);
   res.status(201).json({ success: true, data });
-}
+});
 
-export async function update(req: Request, res: Response) {
+export const update = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
   const id = getParam(req.params.id);
   const parsed = updateSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.message });
   const data = await incomeService.updateIncome(id, userId, parsed.data);
   res.json({ success: true, data });
-}
+});
 
-export async function remove(req: Request, res: Response) {
+export const remove = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
   await incomeService.deleteIncome(getParam(req.params.id), userId);
   res.json({ success: true });
-}
+});

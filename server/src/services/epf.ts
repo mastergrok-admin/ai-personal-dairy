@@ -1,4 +1,5 @@
 import { prisma } from "../models/prisma.js";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 export async function listEPF(userId: string) {
   return prisma.ePFAccount.findMany({
@@ -19,6 +20,7 @@ export async function createEPF(
     currentBalance?: number;
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   return prisma.ePFAccount.create({
     data: {
       userId,

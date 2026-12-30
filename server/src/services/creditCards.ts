@@ -1,4 +1,5 @@
 import { prisma } from "../models/prisma.js";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 export async function listCreditCards(userId: string, familyMemberId?: string) {
   return prisma.creditCard.findMany({
@@ -33,6 +34,7 @@ export async function createCreditCard(
     billingCycleDate: number;
   },
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   return prisma.creditCard.create({
     data: {
       ...data,

@@ -1,4 +1,5 @@
 import { prisma } from "../models/prisma.js";
+import { assertFamilyMember } from "../utils/ownership.js";
 
 export async function listChitFunds(userId: string) {
   return prisma.chitFund.findMany({
@@ -22,6 +23,7 @@ export async function createChitFund(
     prizeReceived?: number;   // rupees
   }
 ) {
+  await assertFamilyMember(userId, data.familyMemberId);
   return prisma.chitFund.create({
     data: {
       userId,
