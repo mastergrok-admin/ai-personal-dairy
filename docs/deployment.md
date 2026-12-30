@@ -81,7 +81,9 @@ After deploying, run via Render Shell:
 cd server && pnpm run db:push && pnpm run db:seed
 ```
 
-This creates the schema and seeds default roles, permissions, and the admin user.
+This creates the schema and seeds default roles and permissions. With `NODE_ENV=production`, the admin user is created only if `ADMIN_SEED_PASSWORD` is set, and `user@diary.app` only if `USER_SEED_PASSWORD` is set.
+
+> **Upgrading an older deployment:** earlier versions always created `user@diary.app` with a published default password. Deactivate that user, or change its password, if it exists in your database. `server/.env` was also committed to Git in the past, so rotate any value from it that you used in production.
 
 ## Backend — Railway (Alternative)
 

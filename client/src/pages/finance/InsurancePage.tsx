@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Shield, Plus, Edit2, Trash2, AlertTriangle } from "lucide-react";
+import { apiResult } from "@/services/api";
 import type {
   InsurancePolicyResponse,
   InsuranceType,
@@ -12,8 +13,6 @@ import {
 } from "@diary/shared";
 
 interface FamilyMember { id: string; name: string; relationship: Relationship }
-
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
 const INSURANCE_TYPE_VALUES: InsuranceType[] = [
   "term_life","whole_life","ulip","health_individual","health_family_floater",
@@ -48,8 +47,8 @@ export default function InsurancePage() {
 
   useEffect(() => {
     Promise.all([
-      fetch(`${API}/api/insurance`, { credentials: "include" }).then((r) => r.json()),
-      fetch(`${API}/api/family-members`, { credentials: "include" }).then((r) => r.json()),
+      apiResult<InsurancePolicyResponse[]>(`/insurance`),
+      apiResult<FamilyMember[]>(`/family-members`),
     ]).then(([insRes, memRes]) => {
       if (insRes.success) setPolicies(insRes.data);
       if (memRes.success) setMembers(memRes.data);
@@ -94,21 +93,18 @@ export default function InsurancePage() {
       notes: form.notes || undefined,
     };
     const url = editing
-      ? `${API}/api/insurance/${editing.id}`
-      : `${API}/api/insurance`;
+      ? `/insurance/${editing.id}`
+      : `/insurance`;
     const method = editing ? "PUT" : "POST";
-    const res = await fetch(url, {
+    const res = await apiResult<InsurancePolicyResponse>(url, {
       method,
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    const data = await res.json();
-    if (data.success) {
+    if (res.success) {
       if (editing) {
-        setPolicies((prev) => prev.map((p) => (p.id === editing.id ? data.data : p)));
+        setPolicies((prev) => prev.map((p) => (p.id === editing.id ? res.data : p)));
       } else {
-        setPolicies((prev) => [...prev, data.data]);
+        setPolicies((prev) => [...prev, res.data]);
       }
       setShowModal(false);
     }
@@ -117,11 +113,10 @@ export default function InsurancePage() {
 
   async function handleDelete(id: string) {
     if (!confirm("Delete this policy?")) return;
-    const res = await fetch(`${API}/api/insurance/${id}`, {
+    const res = await apiResult(`/insurance/${id}`, {
       method: "DELETE",
-      credentials: "include",
     });
-    if ((await res.json()).success) {
+    if (res.success) {
       setPolicies((prev) => prev.filter((p) => p.id !== id));
     }
   }
@@ -136,7 +131,7 @@ export default function InsurancePage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -147,7 +142,7 @@ export default function InsurancePage() {
         </div>
         <button
           onClick={openAdd}
-          className="flex items-center gap-2 rounded-lg bg-ocean-accent px-4 py-2 text-sm font-medium text-white hover:bg-ocean-accent/90"
+          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90"
         >
           <Plus className="h-4 w-4" /> Add Policy
         </button>
@@ -379,7 +374,7 @@ export default function InsurancePage() {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="rounded-lg bg-ocean-accent px-4 py-2 text-sm font-medium text-white hover:bg-ocean-accent/90 disabled:opacity-50"
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90 disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save"}
               </button>

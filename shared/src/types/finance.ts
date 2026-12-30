@@ -41,6 +41,7 @@ export interface BankAccountResponse {
   accountType: AccountType;
   accountNumberLast4: string;
   ifscCode: string | null;
+  isEmergencyFund: boolean;
   balance: string; // BigInt serialized as string in JSON
   balanceUpdatedAt: string;
   isActive: boolean;
@@ -80,6 +81,7 @@ export interface LoanResponse {
   startDate: string;
   endDate: string | null;
   emiDueDate: number;
+  lastEmiPaidOn: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -87,6 +89,8 @@ export interface LoanResponse {
 
 export interface DashboardOverview {
   netWorth: { total: number; assets: number; liabilities: number };
+  /** Rupees, same classes as the Net Worth page */
+  assetBreakdown: NetWorthResponse["assets"];
   quickStats: {
     bankBalance: number;
     cardDues: number;
@@ -191,9 +195,9 @@ export interface PersonalLendingResponse {
 export interface NetWorthResponse {
   assets: {
     bankAndFD: number
-    investments: number    // 0 until Phase 2
-    gold: number           // 0 until Phase 2
-    properties: number     // 0 until Phase 2
+    investments: number
+    gold: number       
+    properties: number 
     lentToOthers: number
   }
   liabilities: {
@@ -776,4 +780,276 @@ export const FUEL_TYPE_LABELS: Record<FuelType, string> = {
   electric: 'Electric',
   hybrid: 'Hybrid',
   other: 'Other',
+}
+
+// ── Phase 5 — Stocks, GST, Salary, Documents, Subscriptions ───────────────
+
+export type Exchange = 'nse' | 'bse'
+export type StockTransactionType = 'buy' | 'sell' | 'dividend' | 'bonus' | 'split'
+export type DocumentType =
+  | 'pan_card' | 'aadhaar' | 'passport' | 'driving_licence' | 'voter_id'
+  | 'birth_certificate' | 'property_sale_deed' | 'property_tax_receipt'
+  | 'vehicle_rc' | 'vehicle_insurance' | 'puc_certificate'
+  | 'bank_passbook' | 'fd_certificate' | 'insurance_policy'
+  | 'investment_statement' | 'education_certificate' | 'other'
+export type SubscriptionCategory =
+  | 'ott' | 'internet' | 'mobile' | 'electricity' | 'gas' | 'water'
+  | 'gym' | 'cloud_storage' | 'software' | 'newspaper' | 'other'
+export type BillingCycle = 'monthly' | 'quarterly' | 'half_yearly' | 'annual'
+
+export interface StockTransactionResponse {
+  id: string
+  type: StockTransactionType
+  quantity: number
+  price: number           // paise per share
+  date: string
+  brokerage: number       // paise
+  notes: string | null
+  createdAt: string
+}
+
+export interface StockHoldingResponse {
+  id: string
+  familyMemberId: string
+  familyMember?: { name: string; relationship: Relationship }
+  companyName: string
+  tickerSymbol: string
+  exchange: Exchange
+  brokerName: string | null
+  dematLast4: string | null
+  currentPrice: number    // paise per share
+  priceUpdatedAt: string
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+  transactions: StockTransactionResponse[]
+  // computed
+  totalUnits: number
+  avgBuyPrice: number     // paise per share
+  investedValue: number   // paise
+  currentValue: number    // paise
+  unrealizedPL: number    // paise
+  unrealizedPLPercent: number
+  realizedPL: number      // paise — booked on sells
+  dividendIncome: number  // paise
+}
+
+export interface StockPortfolioSummary {
+  totalInvested: number   // paise
+  totalCurrentValue: number
+  totalUnrealizedPL: number
+  totalRealizedPL: number
+  totalDividends: number
+  holdingsCount: number
+}
+
+export interface BusinessProfileResponse {
+  id: string
+  businessName: string
+  gstNumber: string | null
+  pan: string | null
+  isComposition: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface GSTEntryResponse {
+  id: string
+  month: number
+  year: number
+  fiscalYear: string
+  turnover: number
+  taxableValue: number
+  cgst: number
+  sgst: number
+  igst: number
+  itcClaimed: number
+  netGstPayable: number
+  filed: boolean
+  filedDate: string | null
+  notes: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface GSTSummaryResponse {
+  fiscalYear: string
+  totalTurnover: number
+  totalTaxableValue: number
+  totalCgst: number
+  totalSgst: number
+  totalIgst: number
+  totalItcClaimed: number
+  totalNetGstPayable: number
+  monthsFiled: number
+  monthsPending: number
+  entries: GSTEntryResponse[]
+}
+
+export interface SalarySlipResponse {
+  id: string
+  familyMemberId: string
+  familyMember?: { name: string; relationship: Relationship }
+  month: number
+  year: number
+  employerName: string
+  grossSalary: number
+  basic: number
+  hra: number
+  specialAllow: number
+  otherAllow: number
+  pfDeduction: number
+  professionalTax: number
+  tdsDeducted: number
+  otherDeductions: number
+  netTakeHome: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SalarySlipSummaryResponse {
+  fiscalYear: string
+  totalGrossSalary: number
+  totalTdsDeducted: number
+  totalPfDeduction: number
+  totalNetTakeHome: number
+  byMember: Array<{
+    familyMemberId: string
+    name: string
+    totalGross: number
+    totalTds: number
+    totalNet: number
+  }>
+}
+
+export interface DocumentRecordResponse {
+  id: string
+  familyMemberId: string | null
+  familyMember?: { name: string; relationship: Relationship } | null
+  documentType: DocumentType
+  name: string
+  referenceNumber: string | null
+  issueDate: string | null
+  expiryDate: string | null
+  physicalLocation: string | null
+  digitalHint: string | null
+  notes: string | null
+  daysUntilExpiry: number | null
+  expired: boolean
+  expiringSoon: boolean           // not yet expired, expiryDate within 60 days
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SubscriptionResponse {
+  id: string
+  name: string
+  category: SubscriptionCategory
+  amount: number          // paise per billing cycle
+  billingCycle: BillingCycle
+  nextDueDate: string
+  autoPay: boolean
+  notes: string | null
+  daysUntilDue: number    // negative when overdue
+  dueSoon: boolean        // nextDueDate within 3 days, or overdue
+  monthlyEquivalent: number  // paise — normalised to monthly
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SubscriptionSummaryResponse {
+  totalMonthlySpend: number   // paise
+  totalAnnualSpend: number    // paise
+  count: number
+}
+
+export interface EmergencyFundResponse {
+  emergencyFundBalance: number    // paise — sum of isEmergencyFund bank accounts
+  avgMonthlyExpenses: number      // paise — last 3 months average
+  monthsCovered: number
+  targetMonths: number            // always 6
+  gapAmount: number               // paise — (6 * avg) - balance, 0 if covered
+}
+
+export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
+  pan_card: 'PAN Card',
+  aadhaar: 'Aadhaar Card',
+  passport: 'Passport',
+  driving_licence: 'Driving Licence',
+  voter_id: 'Voter ID',
+  birth_certificate: 'Birth Certificate',
+  property_sale_deed: 'Property Sale Deed',
+  property_tax_receipt: 'Property Tax Receipt',
+  vehicle_rc: 'Vehicle RC',
+  vehicle_insurance: 'Vehicle Insurance',
+  puc_certificate: 'PUC Certificate',
+  bank_passbook: 'Bank Passbook',
+  fd_certificate: 'FD Certificate',
+  insurance_policy: 'Insurance Policy',
+  investment_statement: 'Investment Statement',
+  education_certificate: 'Education Certificate',
+  other: 'Other',
+}
+
+export const SUBSCRIPTION_CATEGORY_LABELS: Record<SubscriptionCategory, string> = {
+  ott: 'OTT (Netflix / Prime / Hotstar)',
+  internet: 'Internet',
+  mobile: 'Mobile',
+  electricity: 'Electricity',
+  gas: 'Gas',
+  water: 'Water',
+  gym: 'Gym',
+  cloud_storage: 'Cloud Storage',
+  software: 'Software / SaaS',
+  newspaper: 'Newspaper / Magazine',
+  other: 'Other',
+}
+
+export const BILLING_CYCLE_LABELS: Record<BillingCycle, string> = {
+  monthly: 'Monthly',
+  quarterly: 'Quarterly',
+  half_yearly: 'Half-Yearly',
+  annual: 'Annual',
+}
+
+// ── Financial calendar ─────────────────────────────────────────────────────
+
+export type CalendarEventType =
+  | 'credit_card' | 'loan_emi' | 'sip' | 'chit_fund' | 'maturity' | 'insurance'
+  | 'subscription' | 'gst' | 'reminder' | 'goal' | 'vehicle' | 'document' | 'lending'
+
+export interface CalendarEvent {
+  id: string
+  date: string            // YYYY-MM-DD
+  type: CalendarEventType
+  title: string
+  amount: number | null   // paise
+  direction: 'in' | 'out' | null
+  link: string            // client route
+}
+
+export interface CalendarMonthResponse {
+  month: number
+  year: number
+  totalOut: number        // paise
+  totalIn: number         // paise
+  events: CalendarEvent[]
+}
+
+export const CALENDAR_EVENT_LABELS: Record<CalendarEventType, string> = {
+  credit_card: 'Credit card',
+  loan_emi: 'Loan EMI',
+  sip: 'SIP',
+  chit_fund: 'Chit fund',
+  maturity: 'Maturity',
+  insurance: 'Insurance',
+  subscription: 'Subscription',
+  gst: 'GST',
+  reminder: 'Reminder',
+  goal: 'Goal',
+  vehicle: 'Vehicle',
+  document: 'Document',
+  lending: 'Lending',
 }

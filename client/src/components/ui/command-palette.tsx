@@ -1,17 +1,7 @@
 import { Command } from "cmdk";
 import { useNavigate } from "react-router-dom";
-import {
-  LayoutDashboard,
-  CreditCard,
-  Wallet,
-  Landmark,
-  Users,
-  Bell,
-  Mail,
-  Sun,
-  Moon,
-  LogOut,
-} from "lucide-react";
+import { Sun, Moon, LogOut } from "lucide-react";
+import { NAV_GROUPS } from "@/lib/navigation";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -21,15 +11,7 @@ interface CommandPaletteProps {
   onClose: () => void;
 }
 
-const NAV_ITEMS = [
-  { label: "Overview", icon: LayoutDashboard, path: "/overview" },
-  { label: "Bank Accounts", icon: CreditCard, path: "/bank-accounts" },
-  { label: "Credit Cards", icon: Wallet, path: "/credit-cards" },
-  { label: "Loans", icon: Landmark, path: "/loans" },
-  { label: "Family", icon: Users, path: "/family" },
-  { label: "Reminders", icon: Bell, path: "/reminders" },
-  { label: "Invites", icon: Mail, path: "/invites" },
-];
+const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const navigate = useNavigate();
@@ -74,10 +56,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
               heading="Navigation"
               className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-slate-400"
             >
-              {NAV_ITEMS.map(({ label, icon: Icon, path }) => (
+              {NAV_ITEMS.map(({ label, icon: Icon, to }) => (
                 <Command.Item
-                  key={path}
-                  onSelect={() => run(() => navigate(path))}
+                  key={to}
+                  onSelect={() => run(() => navigate(to))}
                   className={cn(
                     "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm",
                     "text-slate-700 hover:bg-slate-100",

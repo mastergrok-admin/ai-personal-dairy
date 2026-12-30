@@ -47,7 +47,7 @@ function RegisterPage() {
           className={cn(
             "rounded-2xl border p-8 shadow-2xl",
             "border-slate-200 bg-white",
-            "dark:border-white/8 dark:bg-white/[0.03] dark:backdrop-blur-xl"
+            "dark:border-white/10 dark:bg-white/[0.03] dark:backdrop-blur-xl"
           )}
         >
           <RegisterForm inviteToken={inviteToken} inviteEmail={inviteEmail} />

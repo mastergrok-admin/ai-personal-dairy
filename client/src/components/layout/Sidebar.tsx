@@ -2,56 +2,18 @@ import { NavLink } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 import {
-  LayoutDashboard,
-  CreditCard,
-  Wallet,
-  Landmark,
-  Users,
-  Bell,
-  Mail,
-  ShieldCheck,
   Users2,
+  ShieldCheck,
   KeyRound,
   Settings,
   ChevronDown,
   LogOut,
   ChevronsLeft,
   ChevronsRight,
-  TrendingUp,
-  ShoppingCart,
-  Handshake,
-  PieChart,
-  BarChart3,
-  Shield,
-  Calculator,
-  Coins,
-  PiggyBank,
-  Target,
-  Car,
 } from "lucide-react";
+import { NAV_GROUPS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
-
-const mainNavItems = [
-  { to: "/overview", label: "Overview", icon: LayoutDashboard },
-  { to: "/bank-accounts", label: "Bank Accounts", icon: CreditCard },
-  { to: "/credit-cards", label: "Credit Cards", icon: Wallet },
-  { to: "/loans", label: "Loans", icon: Landmark },
-  { to: "/family", label: "Family", icon: Users },
-  { to: "/reminders", label: "Reminders", icon: Bell },
-  { to: "/income", label: "Income", icon: TrendingUp },
-  { to: "/expenses", label: "Expenses", icon: ShoppingCart },
-  { to: "/lending", label: "Lending", icon: Handshake },
-  { to: "/net-worth", label: "Net Worth", icon: PieChart },
-  { to: "/investments", label: "Investments", icon: BarChart3 },
-  { to: "/insurance", label: "Insurance", icon: Shield },
-  { to: "/tax", label: "Tax Planner", icon: Calculator },
-  { to: "/passive-income", label: "Passive Income", icon: Coins },
-  { to: "/budget", label: "Budget", icon: PiggyBank },
-  { to: "/goals", label: "Goals", icon: Target },
-  { to: "/vehicles", label: "Vehicles", icon: Car },
-  { to: "/invites", label: "Invites", icon: Mail },
-];
 
 const adminNavItems = [
   { to: "/admin/users", label: "Users", permission: "user.read", icon: Users2 },
@@ -74,10 +36,10 @@ function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }: SidebarProp
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+      "flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition-colors",
       isCollapsed && "lg:justify-center lg:px-2",
       isActive
-        ? "bg-ocean-accent/15 text-ocean-accent"
+        ? "bg-ocean-accent/15 font-medium text-ocean-accent lg:bg-blue-50 lg:text-blue-700 dark:lg:bg-ocean-accent/15 dark:lg:text-ocean-accent"
         : "text-white/60 hover:bg-white/5 hover:text-white/80 lg:text-slate-600 lg:hover:bg-slate-100 lg:hover:text-slate-900 dark:lg:text-slate-300 dark:lg:hover:bg-white/10 dark:lg:hover:text-white"
     );
 
@@ -153,17 +115,29 @@ function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }: SidebarProp
 
         {/* Nav */}
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
-          {mainNavItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={linkClass}
-              onClick={onClose}
-              title={isCollapsed ? item.label : undefined}
-            >
-              <item.icon className="h-4 w-4 shrink-0" />
-              {!isCollapsed && <span>{item.label}</span>}
-            </NavLink>
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label ?? "main"} className="space-y-0.5 pb-2">
+              {group.label &&
+                (isCollapsed ? (
+                  <div className="mx-2 my-2 border-t border-white/10 lg:border-slate-200 dark:lg:border-white/10" />
+                ) : (
+                  <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-white/50 lg:text-slate-500 dark:lg:text-slate-400">
+                    {group.label}
+                  </p>
+                ))}
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={linkClass}
+                  onClick={onClose}
+                  title={isCollapsed ? item.label : undefined}
+                >
+                  <item.icon className="h-4 w-4 shrink-0" />
+                  {!isCollapsed && <span>{item.label}</span>}
+                </NavLink>
+              ))}
+            </div>
           ))}
 
           {hasAdminAccess && (

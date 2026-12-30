@@ -69,6 +69,15 @@ export async function updateLoan(
   });
 }
 
+/** Records (or clears) this month's EMI payment. */
+export async function setEmiPaid(id: string, userId: string, paid: boolean) {
+  return prisma.loan.update({
+    where: { id, userId },
+    data: { lastEmiPaidOn: paid ? new Date() : null },
+    include: { familyMember: { select: { name: true, relationship: true } } },
+  });
+}
+
 export async function deleteLoan(id: string, userId: string) {
   return prisma.loan.update({
     where: { id, userId },

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { api } from "@/services/api";
+import { api, apiResult } from "@/services/api";
 import { formatINR, daysUntil } from "@/utils/format";
 import toast from "react-hot-toast";
 import type {
@@ -233,6 +233,22 @@ function LoansPage() {
     } finally {
       setEditSubmitting(false);
     }
+  }
+
+  function isEmiPaidThisMonth(loan: LoanResponse): boolean {
+    // Same UTC month boundary the server uses
+    return loan.lastEmiPaidOn?.slice(0, 7) === new Date().toISOString().slice(0, 7);
+  }
+
+  async function toggleEmiPaid(loan: LoanResponse) {
+    const paid = !isEmiPaidThisMonth(loan);
+    const res = await apiResult<LoanResponse>(`/loans/${loan.id}/emi-paid`, {
+      method: "PUT",
+      body: JSON.stringify({ paid }),
+    });
+    if (!res.success) return;
+    setLoans((prev) => prev.map((l) => (l.id === loan.id ? res.data : l)));
+    toast.success(paid ? "EMI marked as paid for this month" : "EMI marked as unpaid");
   }
 
   function openDeleteConfirm(id: string, name: string) {
@@ -613,6 +629,18 @@ function LoansPage() {
                   </div>
 
                   <div className="flex items-center gap-2 flex-shrink-0">
+                    <button
+                      onClick={() => toggleEmiPaid(loan)}
+                      aria-pressed={isEmiPaidThisMonth(loan)}
+                      className={cn(
+                        "text-xs px-3 py-1.5 rounded-lg border transition-colors",
+                        isEmiPaidThisMonth(loan)
+                          ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300"
+                          : "border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
+                      )}
+                    >
+                      {isEmiPaidThisMonth(loan) ? "✓ EMI paid" : "Mark EMI paid"}
+                    </button>
                     <button
                       onClick={() => startEdit(loan)}
                       className="text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"

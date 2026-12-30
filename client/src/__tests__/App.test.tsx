@@ -38,7 +38,7 @@ function renderApp(route = "/") {
 describe("App", () => {
   it("should render the home page at /", () => {
     renderApp("/");
-    expect(screen.getByText("Your intelligent personal diary companion.")).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Your family's money, in one place" })).toBeDefined();
   });
 
   it("should render 404 page for unknown routes", () => {

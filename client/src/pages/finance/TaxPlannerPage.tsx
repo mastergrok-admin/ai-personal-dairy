@@ -1,13 +1,12 @@
 import { useState, useEffect } from "react";
 import { Calculator, Plus, Trash2, AlertTriangle, CheckCircle } from "lucide-react";
+import { apiResult } from "@/services/api";
 import type {
   TaxSummaryResponse,
   ManualDeductionSection,
   TaxRegime,
 } from "@diary/shared";
 import { MANUAL_DEDUCTION_LABELS } from "@diary/shared";
-
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
 const MANUAL_SECTIONS: ManualDeductionSection[] = [
   "sec80C_nsc","sec80C_kvp","sec80C_children_tuition","sec80C_other",
@@ -58,11 +57,8 @@ export default function TaxPlannerPage() {
 
   async function loadSummary() {
     setLoading(true);
-    const res = await fetch(`${API}/api/tax/summary?fiscalYear=${fiscalYear}`, {
-      credentials: "include",
-    });
-    const data = await res.json();
-    if (data.success) setSummary(data.data);
+    const res = await apiResult<TaxSummaryResponse>(`/tax/summary?fiscalYear=${fiscalYear}`);
+    if (res.success) setSummary(res.data);
     setLoading(false);
   }
 
@@ -71,10 +67,8 @@ export default function TaxPlannerPage() {
   }, [fiscalYear]);
 
   async function handleRegimeChange(regime: TaxRegime) {
-    await fetch(`${API}/api/tax/profile`, {
+    await apiResult(`/tax/profile`, {
       method: "PUT",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fiscalYear, preferredRegime: regime }),
     });
     loadSummary();
@@ -82,10 +76,8 @@ export default function TaxPlannerPage() {
 
   async function handleAddDeduction() {
     setSaving(true);
-    const res = await fetch(`${API}/api/tax/deductions`, {
+    const res = await apiResult(`/tax/deductions`, {
       method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         fiscalYear,
         section: newSection,
@@ -93,7 +85,7 @@ export default function TaxPlannerPage() {
         description: newDesc || undefined,
       }),
     });
-    if ((await res.json()).success) {
+    if (res.success) {
       setShowAddDeduction(false);
       setNewAmount("");
       setNewDesc("");
@@ -104,11 +96,10 @@ export default function TaxPlannerPage() {
 
   async function handleDeleteDeduction(id: string) {
     if (!confirm("Remove this deduction?")) return;
-    const res = await fetch(`${API}/api/tax/deductions/${id}`, {
+    const res = await apiResult(`/tax/deductions/${id}`, {
       method: "DELETE",
-      credentials: "include",
     });
-    if ((await res.json()).success) loadSummary();
+    if (res.success) loadSummary();
   }
 
   if (loading || !summary) {
@@ -120,7 +111,7 @@ export default function TaxPlannerPage() {
   const oldBetter = summary.taxLiability.old < summary.taxLiability.new;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">

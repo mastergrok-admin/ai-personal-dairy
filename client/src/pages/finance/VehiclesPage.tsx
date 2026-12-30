@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Car, Plus, Edit2, Trash2, AlertTriangle, Calendar, Tool, Link as LinkIcon, History } from "lucide-react";
+import { Car, Plus, Edit2, Trash2, AlertTriangle, Calendar, Link as LinkIcon, History } from "lucide-react";
+import { apiResult } from "@/services/api";
 import type {
   VehicleResponse,
   VehicleType,
@@ -13,8 +14,6 @@ import {
 } from "@diary/shared";
 
 interface FamilyMember { id: string; name: string; relationship: Relationship }
-
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
 function rupees(paise: number) {
   return (paise / 100).toLocaleString("en-IN", {
@@ -68,8 +67,8 @@ export default function VehiclesPage() {
   async function load() {
     setLoading(true);
     const [vehRes, memRes] = await Promise.all([
-      fetch(`${API}/api/vehicles`, { credentials: "include" }).then((r) => r.json()),
-      fetch(`${API}/api/family-members`, { credentials: "include" }).then((r) => r.json()),
+      apiResult<VehicleResponse[]>(`/vehicles`),
+      apiResult<FamilyMember[]>(`/family-members`),
     ]);
     if (vehRes.success) setVehicles(vehRes.data);
     if (memRes.success) setMembers(memRes.data);
@@ -120,15 +119,13 @@ export default function VehiclesPage() {
       insurancePolicyId: form.insurancePolicyId || null,
       notes: form.notes || undefined,
     };
-    const url = editing ? `${API}/api/vehicles/${editing.id}` : `${API}/api/vehicles`;
+    const url = editing ? `/vehicles/${editing.id}` : `/vehicles`;
     const method = editing ? "PUT" : "POST";
-    const res = await fetch(url, {
+    const res = await apiResult(url, {
       method,
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if ((await res.json()).success) {
+    if (res.success) {
       load();
       setShowModal(false);
     }
@@ -137,11 +134,10 @@ export default function VehiclesPage() {
 
   async function handleDelete(id: string) {
     if (!confirm("Delete this vehicle?")) return;
-    const res = await fetch(`${API}/api/vehicles/${id}`, {
+    const res = await apiResult(`/vehicles/${id}`, {
       method: "DELETE",
-      credentials: "include",
     });
-    if ((await res.json()).success) {
+    if (res.success) {
       setVehicles((prev) => prev.filter((v) => v.id !== id));
     }
   }
@@ -150,19 +146,16 @@ export default function VehiclesPage() {
   async function openHistory(v: VehicleResponse) {
     setHistoryVehicle(v);
     setLoadingHistory(true);
-    const res = await fetch(`${API}/api/vehicles/${v.id}/service`, { credentials: "include" });
-    const data = await res.json();
-    if (data.success) setHistory(data.data);
+    const res = await apiResult<VehicleServiceResponse[]>(`/vehicles/${v.id}/service`);
+    if (res.success) setHistory(res.data);
     setLoadingHistory(false);
   }
 
   async function handleAddService() {
     if (!historyVehicle) return;
     setSaving(true);
-    const res = await fetch(`${API}/api/vehicles/${historyVehicle.id}/service`, {
+    const res = await apiResult(`/vehicles/${historyVehicle.id}/service`, {
       method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         date: new Date(srvDate).toISOString(),
         cost: parseFloat(srvCost),
@@ -171,7 +164,7 @@ export default function VehiclesPage() {
         description: srvDesc || undefined,
       }),
     });
-    if ((await res.json()).success) {
+    if (res.success) {
       openHistory(historyVehicle);
       setShowServiceForm(false);
       setSrvDate(""); setSrvCost(""); setSrvOdo(""); setSrvCentre(""); setSrvDesc("");
@@ -181,15 +174,14 @@ export default function VehiclesPage() {
 
   async function handleDeleteService(sid: string) {
     if (!historyVehicle || !confirm("Remove this service record?")) return;
-    const res = await fetch(`${API}/api/vehicles/${historyVehicle.id}/service/${sid}`, {
+    const res = await apiResult(`/vehicles/${historyVehicle.id}/service/${sid}`, {
       method: "DELETE",
-      credentials: "include",
     });
-    if ((await res.json()).success) openHistory(historyVehicle);
+    if (res.success) openHistory(historyVehicle);
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -198,7 +190,7 @@ export default function VehiclesPage() {
         </div>
         <button
           onClick={openAdd}
-          className="flex items-center gap-2 rounded-lg bg-ocean-accent px-4 py-2 text-sm font-medium text-white hover:bg-ocean-accent/90"
+          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90"
         >
           <Plus className="h-4 w-4" /> Add Vehicle
         </button>
@@ -362,7 +354,7 @@ export default function VehiclesPage() {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="rounded-lg bg-ocean-accent px-4 py-2 text-sm font-medium text-white hover:bg-ocean-accent/90 disabled:opacity-50"
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90 disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save"}
               </button>

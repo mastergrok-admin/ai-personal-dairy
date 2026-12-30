@@ -1,12 +1,7 @@
 import { prisma } from "../models/prisma.js";
 import type { ExpenseCategory } from "@prisma/client";
 import { EXPENSE_CATEGORY_LABELS } from "@diary/shared";
-
-function getFiscalYear(month: number, year: number): string {
-  return month >= 4
-    ? `${year}-${String(year + 1).slice(2)}`
-    : `${year - 1}-${String(year).slice(2)}`;
-}
+import { getFiscalYear } from "../utils/dates.js";
 
 function getMonthRange(month: number, year: number): { start: Date; end: Date } {
   return {
@@ -76,12 +71,12 @@ export async function updateBudget(
   userId: string,
   items: Array<{ category: ExpenseCategory; budgetAmount: number }>
 ) {
-  // Replace all items atomically
-  await prisma.budgetItem.deleteMany({ where: { budgetId: id } });
+  // Single nested write: ownership is checked before any item is replaced
   return prisma.budget.update({
     where: { id, userId },
     data: {
       items: {
+        deleteMany: {},
         create: items.map((i) => ({
           category: i.category,
           budgetAmount: BigInt(Math.round(i.budgetAmount * 100)),
@@ -155,4 +150,40 @@ export async function getBudgetVsActual(userId: string, month: number, year: num
       : 0;
 
   return { month, year, totalBudget, totalActual, items, savingsRate };
+}
+
+const EMERGENCY_FUND_TARGET_MONTHS = 6;
+
+export async function getEmergencyFundStatus(userId: string) {
+  // Last three complete months; the current month is still in progress
+  const now = new Date();
+  const thisMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const windowStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
+
+  const [accounts, expenses] = await Promise.all([
+    prisma.bankAccount.findMany({ where: { userId, isActive: true, isEmergencyFund: true } }),
+    prisma.expense.findMany({
+      where: { userId, isActive: true, date: { gte: windowStart, lt: thisMonth } },
+    }),
+  ]);
+
+  // Average over months that have data, so new users aren't told they spend a third as much
+  const monthsWithData = new Set(expenses.map((e) => e.date.toISOString().slice(0, 7))).size;
+  const totalExpenses = expenses.reduce((s, e) => s + Number(e.amount), 0);
+  const avgMonthlyExpenses = monthsWithData > 0 ? Math.round(totalExpenses / monthsWithData) : 0;
+  const emergencyFundBalance = accounts.reduce((s, a) => s + Number(a.balance), 0);
+
+  return {
+    emergencyFundBalance,
+    avgMonthlyExpenses,
+    monthsCovered:
+      avgMonthlyExpenses > 0
+        ? Math.round((emergencyFundBalance / avgMonthlyExpenses) * 10) / 10
+        : 0,
+    targetMonths: EMERGENCY_FUND_TARGET_MONTHS,
+    gapAmount: Math.max(
+      0,
+      EMERGENCY_FUND_TARGET_MONTHS * avgMonthlyExpenses - emergencyFundBalance
+    ),
+  };
 }

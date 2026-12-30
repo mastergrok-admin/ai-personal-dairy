@@ -39,6 +39,12 @@ import { passiveIncomeRouter } from "./routes/passiveIncome.js";
 import { budgetRouter } from "./routes/budget.js";
 import { goalsRouter } from "./routes/goals.js";
 import { vehiclesRouter } from "./routes/vehicles.js";
+import { stocksRouter } from "./routes/stocks.js";
+import { gstRouter } from "./routes/gst.js";
+import { salarySlipsRouter } from "./routes/salarySlips.js";
+import { documentsRouter } from "./routes/documents.js";
+import { subscriptionsRouter } from "./routes/subscriptions.js";
+import { calendarRouter } from "./routes/calendar.js";
 
 const app: Express = express();
 
@@ -95,6 +101,12 @@ app.use("/api/passive-income", passiveIncomeRouter);
 app.use("/api/budget", budgetRouter);
 app.use("/api/goals", goalsRouter);
 app.use("/api/vehicles", vehiclesRouter);
+app.use("/api/stocks", stocksRouter);
+app.use("/api/gst", gstRouter);
+app.use("/api/salary-slips", salarySlipsRouter);
+app.use("/api/documents", documentsRouter);
+app.use("/api/subscriptions", subscriptionsRouter);
+app.use("/api/calendar", calendarRouter);
 
 // Error handling
 app.use(errorHandler);

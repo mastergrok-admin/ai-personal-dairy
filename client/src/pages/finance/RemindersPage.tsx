@@ -388,7 +388,7 @@ function RemindersPage() {
             return (
               <div
                 key={reminder.id}
-                className="flex flex-col gap-3 rounded-xl border p-5 border-slate-200 bg-white dark:border-white/8 dark:bg-white/[0.03]"
+                className="flex flex-col gap-3 rounded-xl border p-5 border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.03]"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <AnimatedBadge variant={badgeVariant}>
@@ -427,7 +427,7 @@ function RemindersPage() {
                 </div>
 
                 {isCustom(reminder) && (
-                  <div className="flex gap-2 border-t border-slate-100 dark:border-white/8 pt-3">
+                  <div className="flex gap-2 border-t border-slate-100 dark:border-white/10 pt-3">
                     <button
                       onClick={() => openEdit(reminder)}
                       className="rounded-lg border border-slate-300 dark:border-white/10 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5"

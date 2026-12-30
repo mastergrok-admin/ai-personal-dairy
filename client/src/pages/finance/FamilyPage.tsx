@@ -248,7 +248,7 @@ function FamilyPage() {
             return (
               <div
                 key={member.id}
-                className="rounded-xl border p-5 border-slate-200 bg-white dark:border-white/8 dark:bg-white/[0.03]"
+                className="rounded-xl border p-5 border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.03]"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
@@ -272,7 +272,7 @@ function FamilyPage() {
                 </p>
 
                 {!isSelf && (
-                  <div className="flex gap-2 border-t border-slate-100 dark:border-white/8 pt-3 mt-3">
+                  <div className="flex gap-2 border-t border-slate-100 dark:border-white/10 pt-3 mt-3">
                     <button
                       onClick={() => openEdit(member)}
                       className="rounded-lg border border-slate-200 dark:border-white/10 px-3 py-1.5 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5"

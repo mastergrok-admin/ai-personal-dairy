@@ -94,6 +94,6 @@ describe("Header", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("AI Personal Diary")).toBeDefined();
+    expect(screen.getByText("FinDiary")).toBeDefined();
   });
 });
