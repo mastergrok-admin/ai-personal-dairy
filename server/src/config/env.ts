@@ -22,6 +22,7 @@ const envSchema = z.object({
   SMTP_USER: z.string().default(""),
   SMTP_PASS: z.string().default(""),
   SMTP_FROM: z.string().default("noreply@example.com"),
+  CRON_SECRET: z.string().default(""),
 });
 
 export const env = envSchema.parse(process.env);

@@ -7,6 +7,7 @@ import passport from "./config/passport.js";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { healthRouter } from "./routes/health.js";
+import { cronRouter } from "./routes/cron.js";
 import { authRouter } from "./routes/auth.js";
 import { usersRouter } from "./routes/users.js";
 import { rolesRouter } from "./routes/roles.js";
@@ -69,6 +70,7 @@ app.use(passport.initialize());
 
 // Routes
 app.use("/api/health", healthRouter);
+app.use("/api/cron", cronRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/roles", rolesRouter);

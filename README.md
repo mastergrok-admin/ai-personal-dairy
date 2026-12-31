@@ -21,6 +21,7 @@ An AI-powered personal diary application built as a fullstack TypeScript monorep
 - Income, salary slips, expenses, subscriptions and budgets, with an emergency fund tracker
 - Investments (mutual funds, PPF, EPF, NPS, gold, property) and stocks with average-cost P&L
 - Tax planner, GST tracker and insurance
+- Optional daily email reminders before cards, EMIs, premiums and bills are due
 - Financial calendar combining every due date, plus goals, vehicles, documents and reminders
 - Local authentication (email/password registration & login)
 - OAuth login (Google, Microsoft/Outlook)

@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { env } from "../config/env.js";
-import { welcomeEmailHtml, verificationEmailHtml, inviteEmailHtml } from "../templates/email.js";
+import { welcomeEmailHtml, verificationEmailHtml, inviteEmailHtml, reminderEmailHtml } from "../templates/email.js";
 
 function createTransport() {
   if (!env.SMTP_HOST) {
@@ -20,10 +20,11 @@ function createTransport() {
 
 const transport = createTransport();
 
-async function sendMail(to: string, subject: string, html: string): Promise<void> {
+/** Resolves to false when the email could not be handed to the mail server. */
+async function sendMail(to: string, subject: string, html: string): Promise<boolean> {
   if (!transport) {
     console.log(`[Email] (no SMTP configured) To: ${to} | Subject: ${subject}`);
-    return;
+    return false;
   }
 
   try {
@@ -33,8 +34,10 @@ async function sendMail(to: string, subject: string, html: string): Promise<void
       subject,
       html,
     });
+    return true;
   } catch (error) {
     console.error(`[Email] Failed to send to ${to}:`, error);
+    return false;
   }
 }
 
@@ -58,4 +61,21 @@ export async function sendInviteEmail(
 ): Promise<void> {
   const inviteUrl = `${env.CLIENT_URL}/auth/invite?token=${token}`;
   await sendMail(email, `${inviterName} invited you to AI Personal Diary`, inviteEmailHtml(inviterName, inviteUrl, roleName));
+}
+
+const formatDay = (date: string) =>
+  new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+
+export async function sendReminderEmail(
+  user: { name: string; email: string },
+  items: { title: string; date: string; daysLeft: number; amount: number | null }[],
+): Promise<boolean> {
+  const rows = items.map((i) => ({
+    title: i.title,
+    when: i.daysLeft === 0 ? "Today" : i.daysLeft === 1 ? "Tomorrow" : `${formatDay(i.date)}, in ${i.daysLeft} days`,
+    amount: i.amount === null ? null : `₹${Math.round(i.amount / 100).toLocaleString("en-IN")}`,
+  }));
+  const subject =
+    items.length === 1 ? `Reminder: ${items[0].title.replace(/\s+/g, " ")}` : `${items.length} things due soon`;
+  return sendMail(user.email, subject, reminderEmailHtml(user.name, rows, `${env.CLIENT_URL}/reminders`));
 }

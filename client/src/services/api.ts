@@ -1,6 +1,6 @@
 import toast from "react-hot-toast";
 
-const API_BASE_URL =
+export const API_BASE_URL =
   import.meta.env.VITE_API_URL || "http://localhost:4000/api";
 
 // Refresh token queue management

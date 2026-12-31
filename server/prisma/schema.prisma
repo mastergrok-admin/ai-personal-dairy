@@ -315,6 +315,10 @@ model User {
   verificationToken  String?
   verificationExpiry DateTime?
 
+  emailRemindersEnabled Boolean   @default(false)
+  reminderDaysBefore    Int       @default(3)
+  remindersEmailedOn    DateTime? // last day a reminder run covered
+
   roles             UserRole[]
   refreshTokens     RefreshToken[]
   invites           Invite[]

@@ -70,3 +70,30 @@ export function inviteEmailHtml(inviterName: string, inviteUrl: string, roleName
     <p style="margin: 0; font-size: 12px; color: #9ca3af;">This invite expires in 7 days.</p>
   `);
 }
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+}
+
+export function reminderEmailHtml(
+  name: string,
+  items: { title: string; when: string; amount: string | null }[],
+  settingsUrl: string,
+): string {
+  const cell = "padding: 10px 0; border-bottom: 1px solid #e5e7eb; font-size: 14px;";
+  const rows = items
+    .map(
+      (i) => `<tr>
+      <td style="${cell} color: #111827;">${escapeHtml(i.title)}<br><span style="font-size: 12px; color: #6b7280;">${escapeHtml(i.when)}</span></td>
+      <td style="${cell} color: #111827; text-align: right; white-space: nowrap;">${escapeHtml(i.amount ?? "")}</td>
+    </tr>`,
+    )
+    .join("");
+  return layout(`
+    <h2 style="margin: 0 0 16px; font-size: 18px; color: #111827;">Due soon</h2>
+    <p style="margin: 0 0 8px; font-size: 14px; color: #4b5563; line-height: 1.5;">Hi ${escapeHtml(name)}, here is what's coming up.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
+    ${button("Open reminders", settingsUrl)}
+    <p style="margin: 0; font-size: 12px; color: #9ca3af;">You can turn these emails off on the Reminders page.</p>
+  `);
+}

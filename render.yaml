@@ -20,6 +20,18 @@ services:
         generateValue: true
       - key: ADMIN_SEED_PASSWORD
         sync: false
+      - key: CRON_SECRET
+        generateValue: true
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
 
 databases:
   - name: ai-diary-db
