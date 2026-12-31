@@ -1,5 +1,6 @@
 import { z } from "zod";
 import * as remindersService from "../services/reminders.js";
+import * as reminderEmails from "../services/reminderEmails.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { NotFoundError } from "../utils/errors.js";
 import type { AuthenticatedRequest } from "../middleware/authenticate.js";
@@ -74,4 +75,20 @@ export const generateReminders = asyncHandler(async (req, res) => {
   const userId = (req as AuthenticatedRequest).userId;
   const result = await remindersService.generateReminders(userId);
   res.json({ success: true, data: result });
+});
+
+const emailSettingsSchema = z.object({
+  enabled: z.boolean(),
+  daysBefore: z.number().int().min(1).max(14),
+});
+
+export const getEmailSettings = asyncHandler(async (req, res) => {
+  const userId = (req as AuthenticatedRequest).userId;
+  res.json({ success: true, data: await reminderEmails.getEmailSettings(userId) });
+});
+
+export const updateEmailSettings = asyncHandler(async (req, res) => {
+  const userId = (req as AuthenticatedRequest).userId;
+  const data = emailSettingsSchema.parse(req.body);
+  res.json({ success: true, data: await reminderEmails.updateEmailSettings(userId, data) });
 });

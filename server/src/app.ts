@@ -45,6 +45,7 @@ import { salarySlipsRouter } from "./routes/salarySlips.js";
 import { documentsRouter } from "./routes/documents.js";
 import { subscriptionsRouter } from "./routes/subscriptions.js";
 import { calendarRouter } from "./routes/calendar.js";
+import { cronRouter } from "./routes/cron.js";
 
 const app: Express = express();
 
@@ -107,6 +108,7 @@ app.use("/api/salary-slips", salarySlipsRouter);
 app.use("/api/documents", documentsRouter);
 app.use("/api/subscriptions", subscriptionsRouter);
 app.use("/api/calendar", calendarRouter);
+app.use("/api/cron", cronRouter);
 
 // Error handling
 app.use(errorHandler);

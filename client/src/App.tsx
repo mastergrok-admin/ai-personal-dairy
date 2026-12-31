@@ -7,6 +7,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
+import EmailLinkPage from "./pages/EmailLinkPage";
 import { ProtectedRoute } from "./components/features/auth/ProtectedRoute";
 
 // Signed-in pages load on demand
@@ -48,6 +49,8 @@ function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="auth/callback" element={<AuthCallbackPage />} />
+        <Route path="auth/verify-email" element={<EmailLinkPage endpoint="/auth/verify-email" />} />
+        <Route path="auth/invite" element={<EmailLinkPage endpoint="/invites/accept" />} />
       </Route>
 
       {/* Authenticated routes — sidebar layout */}

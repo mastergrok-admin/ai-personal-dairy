@@ -85,6 +85,13 @@ This creates the schema and seeds default roles and permissions. With `NODE_ENV=
 
 > **Upgrading an older deployment:** earlier versions always created `user@diary.app` with a published default password. Deactivate that user, or change its password, if it exists in your database. `server/.env` was also committed to Git in the past, so rotate any value from it that you used in production.
 
+### Email Reminders
+
+1. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` on the server. Render's free web services block ports 25, 465 and 587, so use a provider that also offers port 2525.
+2. Set `CRON_SECRET` on the server to a long random string. A new Render Blueprint generates one for you.
+3. In the GitHub repo, open Settings > Secrets and variables > Actions and add `REMINDER_API_URL` (your server URL plus `/api`) and `CRON_SECRET` (the same value).
+4. Run the **Reminder emails** workflow once from the Actions tab to test it. After that it runs daily at about 07:47 India time. GitHub pauses scheduled workflows in public repos after 60 days without activity.
+
 ## Backend — Railway (Alternative)
 
 ### Automated Setup
