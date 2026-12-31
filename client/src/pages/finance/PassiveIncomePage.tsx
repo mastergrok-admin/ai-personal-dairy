@@ -128,9 +128,9 @@ export default function PassiveIncomePage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Coins className="h-7 w-7 text-ocean-accent" />
+          <Coins className="h-7 w-7 shrink-0 text-ocean-accent" />
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
             Dividend & Interest Income
           </h1>
@@ -188,7 +188,7 @@ export default function PassiveIncomePage() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-          <table className="w-full text-sm">
+          <table className="stack-table w-full text-sm">
             <thead className="bg-slate-50 dark:bg-slate-800/50">
               <tr>
                 <th className="px-4 py-3 text-left font-medium text-slate-600 dark:text-slate-400">Date</th>
@@ -205,14 +205,14 @@ export default function PassiveIncomePage() {
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                     {new Date(e.date).toLocaleDateString("en-IN")}
                   </td>
-                  <td className="px-4 py-3 text-slate-900 dark:text-white">
+                  <td data-label="Type" className="px-4 py-3 text-slate-900 dark:text-white">
                     {PASSIVE_INCOME_TYPE_LABELS[e.incomeType]}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{e.source}</td>
-                  <td className="px-4 py-3 text-right font-medium text-slate-900 dark:text-white">
+                  <td data-label="Source" className="px-4 py-3 text-slate-600 dark:text-slate-300">{e.source}</td>
+                  <td data-label="Amount" className="px-4 py-3 text-right font-medium text-slate-900 dark:text-white">
                     {rupees(e.amount)}
                   </td>
-                  <td className="px-4 py-3 text-right text-red-600 dark:text-red-400">
+                  <td data-label="TDS" className="px-4 py-3 text-right text-red-600 dark:text-red-400">
                     {e.tdsDeducted > 0 ? rupees(e.tdsDeducted) : "—"}
                   </td>
                   <td className="px-4 py-3">
@@ -240,8 +240,8 @@ export default function PassiveIncomePage() {
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-800">
+        <div className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-800 max-h-[90dvh] overflow-y-auto">
             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
               {editing ? "Edit Entry" : "Add Income"}
             </h2>
@@ -258,7 +258,7 @@ export default function PassiveIncomePage() {
                   ))}
                 </select>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Amount (₹)</label>
                   <input
@@ -279,7 +279,7 @@ export default function PassiveIncomePage() {
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Date</label>
                   <input

@@ -113,7 +113,7 @@ export default function TaxPlannerPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Calculator className="h-7 w-7 text-ocean-accent" />
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Tax Planner</h1>
@@ -298,7 +298,7 @@ export default function TaxPlannerPage() {
       {/* Section 3 — Regime Comparison */}
       <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
         <h2 className="mb-4 font-semibold text-slate-900 dark:text-white">Tax Regime Comparison</h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           {(["old", "new"] as TaxRegime[]).map((regime) => {
             const isSelected = summary.regime === regime;
             const isBetter = regime === "old" ? oldBetter : !oldBetter;

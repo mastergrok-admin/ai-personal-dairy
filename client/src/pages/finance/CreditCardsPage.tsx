@@ -253,7 +253,7 @@ function CreditCardsPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl space-y-4 px-4 py-6">
+      <div className="mx-auto max-w-4xl space-y-4 sm:px-4 sm:py-6">
         <div className="flex items-center justify-between">
           <Skeleton className="h-8 w-40" />
           <Skeleton className="h-9 w-28 rounded-lg" />
@@ -266,9 +266,9 @@ function CreditCardsPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+    <div className="max-w-4xl mx-auto sm:px-4 sm:py-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Credit Cards</h1>
         <ShimmerButton onClick={() => setShowAddForm(true)}>+ Add Card</ShimmerButton>
       </div>
@@ -371,7 +371,7 @@ function CreditCardsPage() {
             </select>
           </div>
 
-          <div className="col-span-2 flex justify-end gap-3 pt-2">
+          <div className="sm:col-span-2 flex justify-end gap-3 pt-2">
             <button type="button"
               onClick={() => { setShowAddForm(false); setAddForm(defaultAddForm); }}
               className="rounded-lg border border-slate-300 dark:border-white/10 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5">
@@ -454,7 +454,7 @@ function CreditCardsPage() {
             </select>
           </div>
 
-          <div className="col-span-2 flex justify-end gap-3 pt-2">
+          <div className="sm:col-span-2 flex justify-end gap-3 pt-2">
             <button type="button" onClick={() => setEditingId(null)}
               className="rounded-lg border border-slate-300 dark:border-white/10 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5">
               Cancel

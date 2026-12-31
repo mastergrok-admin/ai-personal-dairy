@@ -82,39 +82,39 @@ function UserTable() {
             setSearch(e.target.value);
             setPage(1);
           }}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:max-w-xs"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm dark:border-white/10 dark:bg-slate-800 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:max-w-xs"
         />
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-gray-200">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+      <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-slate-700">
+        <table className="stack-table min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+          <thead className="bg-gray-50 dark:bg-slate-800">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Name</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Email</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Provider</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Roles</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Actions</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500 dark:text-slate-400">Name</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500 dark:text-slate-400">Email</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500 dark:text-slate-400">Provider</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500 dark:text-slate-400">Roles</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500 dark:text-slate-400">Status</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500 dark:text-slate-400">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-gray-200 bg-white dark:divide-slate-700 dark:bg-slate-800">
             {users.map((user) => (
               <tr key={user.id}>
-                <td className="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900">
+                <td className="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900 dark:text-white">
                   {user.name}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
+                <td data-label="Email" className="whitespace-nowrap px-4 py-3 text-sm text-gray-500 dark:text-slate-400">
                   {user.email}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-500 capitalize">
+                <td data-label="Provider" className="whitespace-nowrap px-4 py-3 text-sm text-gray-500 dark:text-slate-400 capitalize">
                   {user.provider}
                 </td>
-                <td className="px-4 py-3 text-sm">
+                <td data-label="Roles" className="px-4 py-3 text-sm">
                   {editingRoles === user.id ? (
                     <div className="flex flex-wrap gap-1">
                       {allRoles.map((role) => (
-                        <label key={role.id} className="flex items-center gap-1 text-xs">
+                        <label key={role.id} className="flex items-center gap-1 text-xs dark:text-slate-300">
                           <input
                             type="checkbox"
                             checked={selectedRoleIds.includes(role.id)}
@@ -155,7 +155,7 @@ function UserTable() {
                     </div>
                   )}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-sm">
+                <td data-label="Status" className="whitespace-nowrap px-4 py-3 text-sm">
                   <span
                     className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
                       user.isActive
@@ -167,10 +167,10 @@ function UserTable() {
                   </span>
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-sm">
-                  <div className="flex gap-2">
+                  <div className="flex gap-4">
                     <button
                       onClick={() => startEditRoles(user)}
-                      className="text-blue-600 hover:text-blue-800"
+                      className="text-blue-600 hover:text-blue-800 dark:text-blue-400"
                     >
                       Roles
                     </button>
@@ -190,21 +190,21 @@ function UserTable() {
 
       {totalPages > 1 && (
         <div className="mt-4 flex items-center justify-between">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-slate-400">
             Showing {(page - 1) * 20 + 1}-{Math.min(page * 20, total)} of {total}
           </p>
           <div className="flex gap-2">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="rounded border px-3 py-1 text-sm disabled:opacity-50"
+              className="rounded border px-3 py-1 text-sm dark:border-slate-600 dark:text-slate-300 disabled:opacity-50"
             >
               Previous
             </button>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="rounded border px-3 py-1 text-sm disabled:opacity-50"
+              className="rounded border px-3 py-1 text-sm dark:border-slate-600 dark:text-slate-300 disabled:opacity-50"
             >
               Next
             </button>

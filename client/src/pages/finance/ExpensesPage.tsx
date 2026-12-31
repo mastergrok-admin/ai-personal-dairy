@@ -92,14 +92,14 @@ function ExpensesPage() {
   const inputCls = "w-full rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:border-ocean-accent";
 
   if (loading) return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
+    <div className="max-w-4xl mx-auto sm:px-4 sm:py-6 space-y-4">
       <Skeleton className="h-8 w-40" />
       {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}
     </div>
   );
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+    <div className="max-w-4xl mx-auto sm:px-4 sm:py-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate(-1)} className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">←</button>
@@ -165,16 +165,16 @@ function ExpensesPage() {
 
       <div className="space-y-2">
         {expenses.map((expense) => (
-          <div key={expense.id} className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3">
-            <div>
+          <div key={expense.id} className="flex flex-col gap-3 rounded-xl sm:flex-row sm:items-center sm:justify-between border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3">
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-medium text-slate-900 dark:text-slate-100">{EXPENSE_CATEGORY_LABELS[expense.category]}</span>
                 <span className="text-xs text-slate-400">{expense.familyMember?.name}</span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">{formatDate(expense.date)}{expense.description ? ` · ${expense.description}` : ""}</p>
+              <p className="break-words text-xs text-slate-400 mt-0.5">{formatDate(expense.date)}{expense.description ? ` · ${expense.description}` : ""}</p>
             </div>
-            <div className="flex items-center gap-3">
-              <span className="font-bold text-slate-900 dark:text-slate-100">{formatINR(Number(expense.amount))}</span>
+            <div className="flex shrink-0 items-center gap-3">
+              <span className="mr-auto font-bold sm:mr-0 text-slate-900 dark:text-slate-100">{formatINR(Number(expense.amount))}</span>
               <button onClick={() => startEdit(expense)} className="text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300">Edit</button>
               <button onClick={() => setDeleteTargetId(expense.id)} className="text-xs px-2.5 py-1 rounded-lg border border-red-300 dark:border-red-800 text-red-500">Delete</button>
             </div>

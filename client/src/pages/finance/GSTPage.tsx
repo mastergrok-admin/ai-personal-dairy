@@ -158,7 +158,7 @@ export default function GSTPage() {
             <StatCard label="Filed" value={`${s.monthsFiled} of ${s.entries.length}`} />
           </div>
           <div className={cn(cardCls, "relative overflow-x-auto")}>
-            <table className="w-full text-left">
+            <table className="stack-table w-full text-left">
               <thead className="border-b border-slate-200 dark:border-slate-700">
                 <tr>
                   <th className={thCls}>Month</th>
@@ -177,11 +177,11 @@ export default function GSTPage() {
                   return (
                     <tr key={entry.id}>
                       <td className={cn(tdCls, "font-medium text-slate-900 dark:text-white")}>{label}</td>
-                      <td className={cn(tdCls, "text-right tabular-nums")}>{formatINR(entry.turnover)}</td>
-                      <td className={cn(tdCls, "text-right tabular-nums")}>{formatINR(entry.cgst + entry.sgst + entry.igst)}</td>
-                      <td className={cn(tdCls, "text-right tabular-nums")}>{formatINR(entry.itcClaimed)}</td>
-                      <td className={cn(tdCls, "text-right font-semibold tabular-nums")}>{formatINR(entry.netGstPayable)}</td>
-                      <td className={tdCls}>
+                      <td data-label="Turnover" className={cn(tdCls, "text-right tabular-nums")}>{formatINR(entry.turnover)}</td>
+                      <td data-label="Tax" className={cn(tdCls, "text-right tabular-nums")}>{formatINR(entry.cgst + entry.sgst + entry.igst)}</td>
+                      <td data-label="Credit" className={cn(tdCls, "text-right tabular-nums")}>{formatINR(entry.itcClaimed)}</td>
+                      <td data-label="Net payable" className={cn(tdCls, "text-right font-semibold tabular-nums")}>{formatINR(entry.netGstPayable)}</td>
+                      <td data-label="Status" className={tdCls}>
                         <label className="flex items-center gap-2">
                           <input type="checkbox" checked={entry.filed} onChange={() => toggleFiled(entry)} aria-label={`${label} return filed`} />
                           {entry.filed ? "Filed" : late ? <span className="font-medium text-red-600 dark:text-red-400">Filing overdue</span> : "Not filed"}

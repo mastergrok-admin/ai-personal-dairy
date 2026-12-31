@@ -262,6 +262,15 @@ Never call `fetch` with `VITE_API_URL` directly: it already ends in `/api`, and 
 
 `@/components/ui/page-kit` has `PageHeader`, `StatCard`, `EmptyState`, `Field`, `FormActions` and `RowActions`; `@/components/ui/styles` has the shared card, input and table classes.
 
+### Phone layouts
+
+Check new pages at 360px wide. The layout already adds page padding on phones, so page wrappers use `sm:px-4 sm:py-6`.
+
+- **Forms:** start with one column (`grid gap-4 sm:grid-cols-2`) and always write `sm:col-span-2`. A plain `col-span-2` forces a second column on phones and the fields overlap.
+- **Tables:** add the `stack-table` class and a `data-label` to every cell except the title and actions. Each row then becomes a card on phones.
+- **Page headers:** use `flex flex-wrap ... gap-3` so buttons move below the title instead of being squeezed.
+- **Touch:** `styles/index.css` makes buttons at least 40px tall on touch screens and form fields 16px, which stops iOS zooming in.
+
 ### Server helpers
 
 - `utils/dates.ts`: use these for anything date-based. Dates are stored as UTC midnight.

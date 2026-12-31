@@ -26,3 +26,66 @@
     --border: 217 33% 17%;
   }
 }
+
+/* Phones. Kept outside @layer so these win over utility classes. */
+@media (max-width: 639px) {
+  /* iOS zooms the page when a focused field is smaller than 16px */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Tables become one card per row. Each cell shows its data-label as the heading. */
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr {
+    display: block;
+  }
+  .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stack-table tr {
+    padding: 0.75rem 1rem;
+  }
+  .stack-table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .stack-table td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: hsl(var(--muted-foreground));
+  }
+  .stack-table td:not([data-label]) {
+    text-align: left;
+  }
+  .stack-table td[colspan] {
+    display: block;
+  }
+}
+
+/* Fingers need bigger targets than a mouse pointer */
+@media (pointer: coarse) {
+  :is(main, [role="dialog"]) button:not([role="switch"], .underline) {
+    min-height: 2.5rem;
+  }
+  :is(main, [role="dialog"]) button:has(> svg:only-child) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+  }
+}

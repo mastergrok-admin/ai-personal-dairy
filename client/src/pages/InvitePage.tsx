@@ -76,18 +76,18 @@ function InvitePage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 text-2xl font-bold text-gray-900">Invites</h1>
+      <h1 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Invites</h1>
 
       {invitesEnabled === false && !isAdmin ? (
-        <div className="rounded-md bg-gray-50 border border-gray-200 p-6 text-center">
-          <p className="text-gray-600">User invites are currently disabled by the administrator.</p>
+        <div className="rounded-md border border-gray-200 bg-gray-50 dark:border-slate-700 dark:bg-slate-800 p-6 text-center">
+          <p className="text-gray-600 dark:text-slate-300">User invites are currently disabled by the administrator.</p>
         </div>
       ) : (
-        <div className="mb-8 rounded-lg bg-white p-6 shadow-md">
-          <h2 className="mb-4 text-lg font-semibold text-gray-900">Send an Invite</h2>
+        <div className="mb-8 rounded-lg bg-white p-4 shadow-md dark:border dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+          <h2 className="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Send an Invite</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="invite-email" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="invite-email" className="block text-sm font-medium text-gray-700 dark:text-slate-300">
                 Email Address
               </label>
               <input
@@ -96,21 +96,21 @@ function InvitePage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm dark:border-white/10 dark:bg-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 placeholder="friend@example.com"
               />
             </div>
 
             {isAdmin && roles.length > 0 && (
               <div>
-                <label htmlFor="invite-role" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="invite-role" className="block text-sm font-medium text-gray-700 dark:text-slate-300">
                   Assign Role (optional)
                 </label>
                 <select
                   id="invite-role"
                   value={roleId}
                   onChange={(e) => setRoleId(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm dark:border-white/10 dark:bg-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 >
                   <option value="">Default role</option>
                   {roles.map((role) => (
@@ -133,26 +133,26 @@ function InvitePage() {
         </div>
       )}
 
-      <div className="rounded-lg bg-white p-6 shadow-md">
-        <h2 className="mb-4 text-lg font-semibold text-gray-900">Sent Invites</h2>
+      <div className="rounded-lg bg-white p-4 shadow-md dark:border dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+        <h2 className="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Sent Invites</h2>
         {invites.length === 0 ? (
-          <p className="text-sm text-gray-500">No invites sent yet.</p>
+          <p className="text-sm text-gray-500 dark:text-slate-400">No invites sent yet.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
+            <table className="stack-table min-w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="py-2 pr-4 text-left font-medium text-gray-700">Email</th>
-                  <th className="py-2 pr-4 text-left font-medium text-gray-700">Status</th>
-                  <th className="py-2 pr-4 text-left font-medium text-gray-700">Role</th>
-                  <th className="py-2 text-left font-medium text-gray-700">Sent</th>
+                <tr className="border-b border-gray-200 dark:border-slate-700">
+                  <th className="py-2 pr-4 text-left font-medium text-gray-700 dark:text-slate-300">Email</th>
+                  <th className="py-2 pr-4 text-left font-medium text-gray-700 dark:text-slate-300">Status</th>
+                  <th className="py-2 pr-4 text-left font-medium text-gray-700 dark:text-slate-300">Role</th>
+                  <th className="py-2 text-left font-medium text-gray-700 dark:text-slate-300">Sent</th>
                 </tr>
               </thead>
               <tbody>
                 {invites.map((invite) => (
-                  <tr key={invite.id} className="border-b border-gray-100">
-                    <td className="py-2 pr-4 text-gray-900">{invite.email}</td>
-                    <td className="py-2 pr-4">
+                  <tr key={invite.id} className="border-b border-gray-100 dark:border-slate-700">
+                    <td className="py-2 pr-4 text-gray-900 dark:text-white">{invite.email}</td>
+                    <td data-label="Status" className="py-2 pr-4">
                       <span
                         className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
                           invite.status === "accepted"
@@ -165,8 +165,8 @@ function InvitePage() {
                         {invite.status}
                       </span>
                     </td>
-                    <td className="py-2 pr-4 text-gray-600">{invite.role?.name ?? "Default"}</td>
-                    <td className="py-2 text-gray-600">
+                    <td data-label="Role" className="py-2 pr-4 text-gray-600 dark:text-slate-300">{invite.role?.name ?? "Default"}</td>
+                    <td data-label="Sent" className="py-2 text-gray-600 dark:text-slate-300">
                       {new Date(invite.createdAt).toLocaleDateString()}
                     </td>
                   </tr>
