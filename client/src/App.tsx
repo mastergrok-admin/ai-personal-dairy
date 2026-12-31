@@ -18,6 +18,7 @@ const CreditCardsPage = lazy(() => import("./pages/finance/CreditCardsPage"));
 const LoansPage = lazy(() => import("./pages/finance/LoansPage"));
 const IncomePage = lazy(() => import("./pages/finance/IncomePage"));
 const ExpensesPage = lazy(() => import("./pages/finance/ExpensesPage"));
+const StatementImportPage = lazy(() => import("./pages/finance/StatementImportPage"));
 const LendingPage = lazy(() => import("./pages/finance/LendingPage"));
 const NetWorthPage = lazy(() => import("./pages/finance/NetWorthPage"));
 const InvestmentsPage = lazy(() => import("./pages/finance/InvestmentsPage"));
@@ -71,6 +72,7 @@ function App() {
 
         <Route path="income" element={<IncomePage />} />
         <Route path="expenses" element={<ExpensesPage />} />
+        <Route path="expenses/import" element={<StatementImportPage />} />
         <Route path="lending" element={<LendingPage />} />
         <Route path="net-worth" element={<NetWorthPage />} />
         <Route path="investments" element={<InvestmentsPage />} />

@@ -20,6 +20,7 @@
 | Phase 3: Tax Planner, Insurance, Passive Income | ✅ Done |
 | Phase 4: Budget, Goals, Vehicles, Financial Calendar | ✅ Done |
 | Phase 5: Stocks, GST, Salary Slips, Documents, Subscriptions, Emergency Fund | ✅ Done |
+| Bank statement import (CSV) into expenses and income | ✅ Done |
 
 ---
 
@@ -432,4 +433,4 @@ A single monthly view aggregating:
 - **Nominee tracking** is legally important in India — every investment/insurance should have a nominee field
 - **HUF (Hindu Undivided Family)** as an entity type for advanced users
 - Amounts in **Indian number system** (lakhs, crores) — formatINR already handles this
-- **UPI reference** for expense tracking (future: import from bank statement)
+- **UPI reference** for expense tracking (kept in the description when a bank statement is imported)
