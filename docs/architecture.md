@@ -61,6 +61,9 @@ ai-personal-dairy/
 │   │   ├── App.tsx                  # Route definitions (public + protected + admin)
 │   │   ├── main.tsx                 # Entry point (AuthProvider + BrowserRouter)
 │   │   └── vite-env.d.ts           # Vite type declarations
+│   ├── android/                     # Capacitor Android project (APK)
+│   ├── capacitor.config.ts          # Android app settings
+│   ├── .env.android                 # API URL built into the APK
 │   ├── index.html
 │   ├── package.json
 │   ├── postcss.config.js
@@ -784,6 +787,12 @@ Turborepo ensures `@diary/shared` is built before the dependent packages.
 |----------|---------|-------------|
 | `VITE_API_URL` | `http://localhost:4000/api` | Backend API base URL |
 
+The Android build reads `client/.env.android` instead. Its release signing uses `ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` and `ANDROID_VERSION_CODE`; see [deployment.md](deployment.md#android-app-apk).
+
+### Android app
+
+The app serves the built client from `https://localhost` inside a WebView. `CapacitorHttp` sends API calls through Android's native HTTP stack, so the server's httpOnly `SameSite=Lax` cookies work and no CORS change is needed. Use `isNativeApp` from `client/src/lib/platform.ts` for app-only behavior.
+
 ---
 
 ## CI/CD Pipeline
@@ -794,6 +803,7 @@ Turborepo ensures `@diary/shared` is built before the dependent packages.
 |----------|------|---------|-------------|
 | **CI** | `.github/workflows/ci.yml` | Push/PR to `main`, `develop` | Lint, spell check, type-check, build, test (parallel build+test after quality) |
 | **Development** | `.github/workflows/dev.yml` | Push to feature branches, PR to `develop` | Lint, type-check, test (fast feedback) |
+| **Android APK** | `.github/workflows/android.yml` | Client changes on `main`, Android changes in PRs, manual | Builds a release APK and uploads it as an artifact |
 | **Deploy** | `.github/workflows/deploy.yml` | Manual (`workflow_dispatch`) | Deploy to QA/STG/PROD by commit SHA. Full quality gate. Release tag for PROD. |
 
 ### Deployment Environments

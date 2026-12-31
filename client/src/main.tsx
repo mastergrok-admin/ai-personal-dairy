@@ -4,7 +4,10 @@ import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./hooks/useAuth";
 import { ThemeProvider } from "./hooks/useTheme";
 import App from "./App";
+import { initNativeApp } from "./lib/platform";
 import "./styles/index.css";
+
+initNativeApp();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

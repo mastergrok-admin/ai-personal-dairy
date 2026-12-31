@@ -157,3 +157,48 @@ This creates the schema and seeds default roles and permissions. With `NODE_ENV=
 1. Go to your Web Service > Settings > Custom Domains
 2. Add your domain and update DNS
 3. Render auto-provisions HTTPS
+
+## Android App (APK)
+
+The Android app is the React client packaged with [Capacitor](https://capacitorjs.com). It needs internet access and uses the deployed API set in `client/.env.android`.
+
+### Get an APK
+
+1. On GitHub, open **Actions > Android APK**. It runs on every client change to `main`, or use **Run workflow**.
+2. Open the latest run and download **findiary-apk** under **Artifacts**.
+3. Unzip it, copy `app-release.apk` to the phone and open it. Android asks once for permission to install from that source.
+
+Web deployments do not update the app. Install a newer APK to get client changes.
+
+### Signing key (do this once)
+
+Android only installs an update signed with the same key as the installed app. Without your own key, each build uses a temporary one and you must uninstall before installing the next.
+
+```bash
+keytool -genkeypair -v -keystore findiary.jks -alias findiary -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 findiary.jks   # macOS: base64 -i findiary.jks
+```
+
+Add these under **Settings > Secrets and variables > Actions**:
+
+| Secret | Value |
+|--------|-------|
+| `ANDROID_KEYSTORE_BASE64` | Output of the `base64` command |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
+| `ANDROID_KEY_ALIAS` | `findiary` |
+| `ANDROID_KEY_PASSWORD` | Key password (leave out if it matches the keystore password) |
+
+Back up `findiary.jks` and its password somewhere safe, and never commit them. If you lose the key, installed apps can no longer be updated.
+
+### Build locally
+
+Needs Node.js 22, Java 21 and the Android SDK (platform 36):
+
+```bash
+pnpm --filter @diary/client run android:apk
+```
+
+### Limits
+
+- Sign-in is by email and password only. Google does not allow its sign-in page inside embedded browsers.
+- Render's free plan sleeps when idle, so the first screen can take up to a minute.
