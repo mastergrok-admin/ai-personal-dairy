@@ -148,3 +148,19 @@ jobs:
 
       - name: Test
         run: pnpm run test
+
+      # Tests run the TypeScript source, so start the compiled server as hosting does
+      - name: Production start check
+        env:
+          NODE_ENV: production
+          JWT_SECRET: ci-only-secret-not-used-anywhere-else
+          PORT: 4010
+        run: |
+          pnpm run build:server
+          pnpm --filter @diary/server run start > server.log 2>&1 &
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:4010/api/health; then exit 0; fi
+            sleep 1
+          done
+          cat server.log
+          exit 1

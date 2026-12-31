@@ -6,7 +6,7 @@
 | --------- | -------- | --------------------------------- |
 | Frontend  | Netlify  | 100 GB bandwidth, 300 build min   |
 | Backend   | Render / Railway | Render: 750h/mo auto-sleep; Railway: $5 credit trial |
-| Database  | Render / Railway | Render: 90-day Free; Railway: Managed Postgres |
+| Database  | Render / Railway | Render: 30-day Free; Railway: Managed Postgres |
 
 ## Frontend — Netlify
 
@@ -73,6 +73,10 @@ The `netlify.toml` at the repo root pre-configures these settings, so Netlify sh
      - `GOOGLE_CALLBACK_URL` = `https://your-server.onrender.com/api/auth/google/callback`
      - `MICROSOFT_CALLBACK_URL` = `https://your-server.onrender.com/api/auth/microsoft/callback`
 
+### Start Command
+
+`pnpm run start` runs `node --import tsx dist/index.js`. The compiled server imports `@diary/shared`, whose entry point is TypeScript source that plain Node cannot load. CI starts the production build on every push and pull request to catch this.
+
 ### Database Migrations & Seeding
 
 After deploying, run via Render Shell:
@@ -132,7 +136,7 @@ This creates the schema and seeds default roles and permissions. With `NODE_ENV=
 
 ### Render
 - Web services spin down after 15 minutes of inactivity (first request after sleep takes ~30 seconds)
-- Free PostgreSQL databases expire after 90 days (you can recreate and re-migrate)
+- Free PostgreSQL databases expire 30 days after creation and are deleted 14 days later, along with their data. Upgrade or export before then
 - 750 free instance hours/month
 
 ## Custom Domain (Optional)
