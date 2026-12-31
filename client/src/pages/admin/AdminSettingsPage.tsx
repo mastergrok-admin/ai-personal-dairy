@@ -32,14 +32,17 @@ function AdminSettingsPage() {
       <h1 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">App Settings</h1>
 
       <div className="rounded-lg bg-white dark:bg-white/[0.03] p-6 shadow-md dark:shadow-none dark:border dark:border-white/10">
-        <div className="flex items-center justify-between py-4 border-b border-gray-100 dark:border-white/10">
+        <div className="flex items-center justify-between gap-4 py-4 border-b border-gray-100 dark:border-white/10">
           <div>
             <h3 className="text-sm font-medium text-gray-900 dark:text-white">User Invites</h3>
             <p className="text-sm text-gray-500 dark:text-slate-400">Allow any authenticated user to send invites</p>
           </div>
           <button
+            role="switch"
+            aria-checked={settings.userInvitesEnabled === "true"}
+            aria-label="User invites"
             onClick={() => toggleSetting("userInvitesEnabled")}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+            className={`relative inline-flex h-6 w-11 shrink-0 after:absolute after:-inset-3 after:content-[''] items-center rounded-full transition-colors ${
               settings.userInvitesEnabled === "true" ? "bg-blue-600" : "bg-gray-200"
             }`}
           >

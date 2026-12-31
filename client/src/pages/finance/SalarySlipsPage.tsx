@@ -148,7 +148,7 @@ export default function SalarySlipsPage() {
             </div>
           )}
           <div className={cn(cardCls, "relative overflow-x-auto")}>
-            <table className="w-full text-left">
+            <table className="stack-table w-full text-left">
               <thead className="border-b border-slate-200 dark:border-slate-700">
                 <tr>
                   <th className={thCls}>Month</th>
@@ -164,11 +164,11 @@ export default function SalarySlipsPage() {
                 {slips.map((slip) => (
                   <tr key={slip.id}>
                     <td className={cn(tdCls, "font-medium text-slate-900 dark:text-white")}>{monthLabel(slip.month, slip.year)}</td>
-                    <td className={tdCls}>{slip.familyMember?.name}</td>
-                    <td className={tdCls}>{slip.employerName}</td>
-                    <td className={cn(tdCls, "text-right tabular-nums")}>{formatINR(slip.grossSalary)}</td>
-                    <td className={cn(tdCls, "text-right tabular-nums")}>{formatINR(DEDUCTIONS.reduce((s, [k]) => s + slip[k], 0))}</td>
-                    <td className={cn(tdCls, "text-right font-semibold tabular-nums")}>{formatINR(slip.netTakeHome)}</td>
+                    <td data-label="Person" className={tdCls}>{slip.familyMember?.name}</td>
+                    <td data-label="Employer" className={tdCls}>{slip.employerName}</td>
+                    <td data-label="Gross" className={cn(tdCls, "text-right tabular-nums")}>{formatINR(slip.grossSalary)}</td>
+                    <td data-label="Deductions" className={cn(tdCls, "text-right tabular-nums")}>{formatINR(DEDUCTIONS.reduce((s, [k]) => s + slip[k], 0))}</td>
+                    <td data-label="Take-home" className={cn(tdCls, "text-right font-semibold tabular-nums")}>{formatINR(slip.netTakeHome)}</td>
                     <td className={tdCls}>
                       <RowActions name={`${monthLabel(slip.month, slip.year)} slip`} onEdit={() => openForm(slip)} onDelete={() => handleDelete(slip)} />
                     </td>

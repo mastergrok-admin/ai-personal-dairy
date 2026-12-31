@@ -27,7 +27,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[20vh] bg-black/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-16 sm:pt-[20vh] bg-black/40 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -40,6 +40,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       >
         <Command>
           <Command.Input
+            autoFocus
             placeholder="Search pages, actions…"
             className={cn(
               "w-full border-b px-4 py-3 text-sm outline-none",

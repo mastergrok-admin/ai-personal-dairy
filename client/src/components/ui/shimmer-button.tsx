@@ -13,7 +13,7 @@ export function ShimmerButton({
   return (
     <button
       className={cn(
-        "relative overflow-hidden rounded-lg px-4 py-2 text-sm font-semibold",
+        "relative shrink-0 overflow-hidden whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold",
         // dark mode: sky→violet gradient with shimmer
         "dark:bg-gradient-to-r dark:from-ocean-accent dark:to-ocean-violet dark:text-slate-900",
         "dark:shadow-[0_4px_20px_rgba(56,189,248,0.35)]",

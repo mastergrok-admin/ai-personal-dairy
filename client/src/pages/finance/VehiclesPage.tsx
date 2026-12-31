@@ -183,7 +183,7 @@ export default function VehiclesPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Car className="h-7 w-7 text-ocean-accent" />
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Vehicles</h1>
@@ -219,13 +219,13 @@ export default function VehiclesPage() {
 
       {/* Vehicle Add/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-800 max-h-[90vh] overflow-y-auto">
+        <div className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-lg overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-800 max-h-[90dvh] overflow-y-auto">
             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
               {editing ? "Edit Vehicle" : "Add Vehicle"}
             </h2>
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Owner (Family Member)</label>
                   <select
@@ -248,7 +248,7 @@ export default function VehiclesPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Make</label>
                   <input
@@ -269,7 +269,7 @@ export default function VehiclesPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Year of Manufacture</label>
                   <input
@@ -291,7 +291,7 @@ export default function VehiclesPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Fuel Type</label>
                   <select
@@ -313,7 +313,7 @@ export default function VehiclesPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">PUC Expiry</label>
                   <input
@@ -365,8 +365,8 @@ export default function VehiclesPage() {
 
       {/* Service History Modal */}
       {historyVehicle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-800 max-h-[90vh] overflow-y-auto">
+        <div className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-2xl overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-800 max-h-[90dvh] overflow-y-auto">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                 Service History — {historyVehicle.make} {historyVehicle.model}

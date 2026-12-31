@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
-import { Menu, Sun, Moon } from "lucide-react";
+import { Menu, Search, Sun, Moon } from "lucide-react";
 import Sidebar from "./Sidebar";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
@@ -51,7 +51,8 @@ function SidebarLayout() {
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        isCollapsed={sidebarCollapsed}
+        // The phone menu always shows labels, whatever was chosen on a desktop
+        isCollapsed={sidebarCollapsed && !sidebarOpen}
         onToggleCollapse={toggleCollapse}
       />
 
@@ -70,7 +71,7 @@ function SidebarLayout() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="rounded-md p-2 text-slate-500 hover:bg-slate-100 dark:text-white/50 dark:hover:bg-white/5 lg:hidden"
+              className="rounded-md p-2.5 text-slate-500 hover:bg-slate-100 dark:text-white/50 dark:hover:bg-white/5 lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
@@ -100,8 +101,16 @@ function SidebarLayout() {
             </button>
 
             <button
+              onClick={() => setCmdOpen(true)}
+              className="rounded-md p-2.5 text-slate-500 hover:bg-slate-100 dark:text-white/50 dark:hover:bg-white/5 sm:hidden"
+              aria-label="Search"
+            >
+              <Search className="h-5 w-5" />
+            </button>
+
+            <button
               onClick={toggleTheme}
-              className="rounded-md p-2 text-slate-500 hover:bg-slate-100 dark:text-white/50 dark:hover:bg-white/5"
+              className="rounded-md p-2.5 text-slate-500 hover:bg-slate-100 dark:text-white/50 dark:hover:bg-white/5"
               title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             >
               {theme === "dark" ? (

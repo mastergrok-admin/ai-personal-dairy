@@ -480,7 +480,7 @@ function BankAccountsPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl space-y-4 px-4 py-6">
+      <div className="mx-auto max-w-4xl space-y-4 sm:px-4 sm:py-6">
         <div className="flex items-center justify-between">
           <Skeleton className="h-8 w-40" />
           <Skeleton className="h-9 w-28 rounded-lg" />
@@ -493,9 +493,9 @@ function BankAccountsPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+    <div className="max-w-4xl mx-auto sm:px-4 sm:py-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Bank Accounts</h1>
         <ShimmerButton onClick={() => setShowAddForm(true)}>
           + Add Account
@@ -635,7 +635,7 @@ function BankAccountsPage() {
             />
           </div>
 
-          <div className="col-span-2 flex justify-end gap-3 pt-2">
+          <div className="sm:col-span-2 flex justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={() => {
@@ -753,7 +753,7 @@ function BankAccountsPage() {
             />
           </div>
 
-          <label className="col-span-2 flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+          <label className="sm:col-span-2 flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
             <input
               type="checkbox"
               checked={editForm.isEmergencyFund}
@@ -762,7 +762,7 @@ function BankAccountsPage() {
             Count this balance towards my emergency fund
           </label>
 
-          <div className="col-span-2 flex justify-end gap-3 pt-2">
+          <div className="sm:col-span-2 flex justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={() => setEditingId(null)}

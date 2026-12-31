@@ -138,7 +138,7 @@ export default function GoalsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Target className="h-7 w-7 text-ocean-accent" />
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Financial Goals</h1>
@@ -163,17 +163,17 @@ export default function GoalsPage() {
           {goals.map((goal) => (
             <div
               key={goal.id}
-              className="relative flex items-center gap-5 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800"
+              className="relative flex min-w-0 items-center gap-4 rounded-xl sm:gap-5 border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800"
             >
               <CircularProgress percent={goal.progressPercent} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between">
-                  <h3 className="truncate font-bold text-slate-900 dark:text-white">{goal.name}</h3>
-                  <div className="flex gap-1">
-                    <button onClick={() => openEdit(goal)} className="text-slate-400 hover:text-slate-600">
+                  <h3 className="min-w-0 break-words font-bold text-slate-900 dark:text-white">{goal.name}</h3>
+                  <div className="flex shrink-0 gap-1">
+                    <button onClick={() => openEdit(goal)} aria-label={`Edit ${goal.name}`} className="text-slate-400 hover:text-slate-600">
                       <Edit2 className="h-3.5 w-3.5" />
                     </button>
-                    <button onClick={() => handleDelete(goal.id)} className="text-slate-400 hover:text-red-500">
+                    <button onClick={() => handleDelete(goal.id)} aria-label={`Delete ${goal.name}`} className="text-slate-400 hover:text-red-500">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
@@ -209,8 +209,8 @@ export default function GoalsPage() {
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-800">
+        <div className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-800 max-h-[90dvh] overflow-y-auto">
             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
               {editing ? "Edit Goal" : "Add Goal"}
             </h2>
@@ -236,7 +236,7 @@ export default function GoalsPage() {
                   ))}
                 </select>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Target Amount (₹)</label>
                   <input

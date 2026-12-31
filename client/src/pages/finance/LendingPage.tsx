@@ -94,11 +94,11 @@ function LendingPage() {
   const totalOutstanding = filtered.filter((r) => r.status !== "settled").reduce((s, r) => s + Number(r.outstandingAmount), 0);
   const inputCls = "w-full rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:border-ocean-accent";
 
-  if (loading) return <div className="max-w-4xl mx-auto px-4 py-6 space-y-4"><Skeleton className="h-8 w-40" />{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}</div>;
+  if (loading) return <div className="max-w-4xl mx-auto sm:px-4 sm:py-6 space-y-4"><Skeleton className="h-8 w-40" />{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}</div>;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="max-w-4xl mx-auto sm:px-4 sm:py-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Lending & Borrowing</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Outstanding: {formatINR(totalOutstanding)}</p>

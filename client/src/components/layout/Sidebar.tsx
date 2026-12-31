@@ -36,7 +36,7 @@ function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }: SidebarProp
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition-colors",
+      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm lg:py-1.5 transition-colors",
       isCollapsed && "lg:justify-center lg:px-2",
       isActive
         ? "bg-ocean-accent/15 font-medium text-ocean-accent lg:bg-blue-50 lg:text-blue-700 dark:lg:bg-ocean-accent/15 dark:lg:text-ocean-accent"
@@ -63,7 +63,7 @@ function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }: SidebarProp
 
       <aside
         className={cn(
-          "fixed left-0 top-0 z-50 flex h-full flex-col transition-all duration-300",
+          "fixed left-0 top-0 z-50 flex h-dvh flex-col transition-all duration-300",
           // mobile width always full
           "w-60",
           // desktop width based on collapse state
@@ -114,7 +114,7 @@ function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }: SidebarProp
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
+        <nav className="flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-3">
           {NAV_GROUPS.map((group) => (
             <div key={group.label ?? "main"} className="space-y-0.5 pb-2">
               {group.label &&
@@ -232,7 +232,7 @@ function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }: SidebarProp
                     await logout();
                     toast.success("Logged out");
                   }}
-                  className="shrink-0 rounded-md p-1 text-white/40 hover:text-white/80 lg:text-slate-400 lg:hover:text-slate-700 dark:lg:text-slate-500 dark:lg:hover:text-slate-300"
+                  className="shrink-0 rounded-md p-2.5 text-white/40 lg:p-1 hover:text-white/80 lg:text-slate-400 lg:hover:text-slate-700 dark:lg:text-slate-500 dark:lg:hover:text-slate-300"
                   title="Logout"
                 >
                   <LogOut className="h-4 w-4" />

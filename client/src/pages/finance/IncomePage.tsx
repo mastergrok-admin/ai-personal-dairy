@@ -104,15 +104,15 @@ function IncomePage() {
   const inputCls = "w-full rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:border-ocean-accent";
 
   if (loading) return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
+    <div className="max-w-4xl mx-auto sm:px-4 sm:py-6 space-y-4">
       <Skeleton className="h-8 w-40" />
       {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
     </div>
   );
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="max-w-4xl mx-auto sm:px-4 sm:py-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Income</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">FY {fiscalYear} · Total: {formatINR(totalPaise)}</p>
@@ -190,14 +190,14 @@ function IncomePage() {
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">{formatINR(monthTotal)}</span>
             </div>
             {monthEntries.map((entry) => (
-              <div key={entry.id} className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3">
-                <div>
+              <div key={entry.id} className="flex flex-col gap-3 rounded-xl sm:flex-row sm:items-center sm:justify-between border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3">
+                <div className="min-w-0">
                   <span className="font-medium text-slate-900 dark:text-slate-100">{INCOME_SOURCE_LABELS[entry.source]}</span>
                   <span className="ml-2 text-xs text-slate-400">{entry.familyMember?.name}</span>
-                  {entry.description && <p className="text-xs text-slate-400 mt-0.5">{entry.description}</p>}
+                  {entry.description && <p className="break-words text-xs text-slate-400 mt-0.5">{entry.description}</p>}
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="font-bold text-slate-900 dark:text-slate-100">{formatINR(Number(entry.amount))}</span>
+                <div className="flex shrink-0 items-center gap-3">
+                  <span className="mr-auto font-bold sm:mr-0 text-slate-900 dark:text-slate-100">{formatINR(Number(entry.amount))}</span>
                   <button onClick={() => startEdit(entry)} className="text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300">Edit</button>
                   <button onClick={() => setDeleteTargetId(entry.id)} className="text-xs px-2.5 py-1 rounded-lg border border-red-300 dark:border-red-800 text-red-500">Delete</button>
                 </div>

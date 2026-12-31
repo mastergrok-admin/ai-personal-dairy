@@ -17,7 +17,7 @@ function NetWorthPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="max-w-4xl mx-auto px-4 py-6 space-y-4"><Skeleton className="h-16 w-full rounded-xl" /><Skeleton className="h-64 w-full rounded-xl" /></div>;
+  if (loading) return <div className="max-w-4xl mx-auto sm:px-4 sm:py-6 space-y-4"><Skeleton className="h-16 w-full rounded-xl" /><Skeleton className="h-64 w-full rounded-xl" /></div>;
   if (!data) return null;
 
   const rows = [
@@ -32,7 +32,7 @@ function NetWorthPage() {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+    <div className="max-w-4xl mx-auto sm:px-4 sm:py-6 space-y-6">
       <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Net Worth</h1>
 
       {/* Summary banner */}

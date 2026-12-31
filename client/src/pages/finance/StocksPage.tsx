@@ -175,7 +175,7 @@ export default function StocksPage() {
             </div>
           )}
           <div className={cn(cardCls, "relative overflow-x-auto")}>
-            <table className="w-full text-left">
+            <table className="stack-table w-full text-left">
               <thead className="border-b border-slate-200 dark:border-slate-700">
                 <tr>
                   <th className={thCls}>Stock</th>
@@ -204,11 +204,11 @@ export default function StocksPage() {
                             </span>
                           </button>
                         </td>
-                        <td className={cn(tdCls, "text-right tabular-nums")}>{h.totalUnits}</td>
-                        <td className={cn(tdCls, "text-right tabular-nums")}>{formatPrice(h.avgBuyPrice)}</td>
-                        <td className={cn(tdCls, "text-right tabular-nums")} title={`Updated ${formatDate(h.priceUpdatedAt)}`}>{formatPrice(h.currentPrice)}</td>
-                        <td className={cn(tdCls, "text-right font-semibold tabular-nums")}>{formatINR(h.currentValue)}</td>
-                        <td className={cn(tdCls, "text-right tabular-nums")}>
+                        <td data-label="Shares" className={cn(tdCls, "text-right tabular-nums")}>{h.totalUnits}</td>
+                        <td data-label="Avg cost" className={cn(tdCls, "text-right tabular-nums")}>{formatPrice(h.avgBuyPrice)}</td>
+                        <td data-label="Price" className={cn(tdCls, "text-right tabular-nums")} title={`Updated ${formatDate(h.priceUpdatedAt)}`}>{formatPrice(h.currentPrice)}</td>
+                        <td data-label="Value" className={cn(tdCls, "text-right font-semibold tabular-nums")}>{formatINR(h.currentValue)}</td>
+                        <td data-label="Gain" className={cn(tdCls, "text-right tabular-nums")}>
                           <span className={plCls(h.unrealizedPL)}>
                             {signed(h.unrealizedPL)}
                             <span className="block text-xs">{h.unrealizedPLPercent}%</span>
@@ -236,7 +236,7 @@ export default function StocksPage() {
                             ) : (
                               <ul className="divide-y divide-slate-200 dark:divide-slate-700">
                                 {h.transactions.map((tx) => (
-                                  <li key={tx.id} className="flex items-center gap-4 py-2 text-sm text-slate-700 dark:text-slate-300">
+                                  <li key={tx.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-sm text-slate-700 dark:text-slate-300">
                                     <span className="w-28">{formatDate(tx.date)}</span>
                                     <span className="w-28 font-medium">{TX_LABELS[tx.type]}</span>
                                     <span className="flex-1">
