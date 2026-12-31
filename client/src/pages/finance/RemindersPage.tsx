@@ -8,6 +8,7 @@ import { GlowButton } from "@/components/ui/glow-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AnimatedBadge } from "@/components/ui/animated-badge";
 import { cn } from "@/lib/utils";
+import { EmailReminderSettings } from "@/components/features/reminders/EmailReminderSettings";
 
 type ReminderType = ReminderResponse["type"];
 type Tab = "upcoming" | "all";
@@ -257,6 +258,8 @@ function RemindersPage() {
           </button>
         ))}
       </div>
+
+      <EmailReminderSettings />
 
       {/* Add / Edit Modal */}
       <Modal

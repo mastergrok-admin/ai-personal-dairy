@@ -43,7 +43,7 @@ ai-personal-dairy/
 │   │   │   └── useTheme.tsx         # Dark/light mode via localStorage key "theme" and document.documentElement.classList
 │   │   ├── pages/
 │   │   │   ├── admin/               # AdminUsersPage, AdminRolesPage, AdminPermissionsPage
-│   │   │   ├── finance/             # FamilyPage, RemindersPage, ..., BudgetPage, GoalsPage, VehiclesPage,
+│   │   │   ├── finance/             # FamilyPage, RemindersPage, StatementImportPage, ..., BudgetPage, GoalsPage, VehiclesPage,
 │   │   │   │                        # CalendarPage, StocksPage, GSTPage, SalarySlipsPage, DocumentsPage, SubscriptionsPage
 │   │   │   ├── HomePage.tsx
 │   │   │   ├── LoginPage.tsx
@@ -174,7 +174,7 @@ ai-personal-dairy/
 
 | Model | Fields | Description |
 |-------|--------|-------------|
-| **User** | id, email, passwordHash?, name, avatar?, provider (local/google/microsoft), providerId?, isActive, emailVerified, verificationToken?, verificationExpiry? | Application user |
+| **User** | id, email, passwordHash?, name, avatar?, provider (local/google/microsoft), providerId?, isActive, emailVerified, verificationToken?, verificationExpiry?, emailRemindersEnabled, reminderDaysBefore, remindersEmailedOn? | Application user |
 | **Role** | id, name, description?, isDefault | Dynamic role (Admin, User, Financer, Family by default) |
 | **Permission** | id, name (dot notation), description?, module | Fine-grained permission (e.g. `diary.create`) |
 | **UserRole** | userId, roleId | Many-to-many join (users can have multiple roles) |
@@ -443,6 +443,14 @@ Registering with an `inviteToken` requires a pending, unexpired invite sent to t
 | PUT | `/:id` | Yes | Update expense |
 | DELETE | `/:id` | Yes | Soft delete |
 
+### Statement Import — `/api/statement-import/`
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| POST | `/` | Yes | Save reviewed bank statement rows: `{ familyMemberId, expenses[], income[] }`, up to 2,000 of each |
+
+The browser reads the CSV with `parseStatement()` from `@diary/shared`, so the file itself is never uploaded. Expenses already recorded for the member (same date, amount and description) are skipped, counting repeats. Credits are added up per source and month; a month that already has income for that source is reported and left unchanged.
+
 ### Personal Lending — `/api/lending/`
 
 | Method | Path | Auth | Description |
@@ -560,6 +568,16 @@ Registering with an `inviteToken` requires a pending, unexpired invite sent to t
 | POST | `/generate` | Yes | Auto-generate reminders from cards/loans |
 | PUT | `/:id` | Yes | Update reminder |
 | DELETE | `/:id` | Yes | Delete (custom only, auto-generated blocked) |
+| GET | `/email-settings` | Yes | Email reminder settings: `{ email, emailVerified, enabled, daysBefore }` |
+| PUT | `/email-settings` | Yes | Set `enabled` and `daysBefore` (1–14). Needs a verified email address |
+
+### Scheduled Jobs — `/api/cron/`
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| POST | `/reminder-emails` | `Authorization: Bearer <CRON_SECRET>` | Send today's reminder emails |
+
+Each person who opted in gets at most one email a day, listing calendar items due in `daysBefore` days or today. `User.remindersEmailedOn` records the last day covered, so repeated runs send nothing twice and a missed day is caught up. The `reminder-emails.yml` GitHub workflow calls this every morning.
 
 ### Health — /api/health
 
@@ -758,6 +776,7 @@ Turborepo ensures `@diary/shared` is built before the dependent packages.
 | `SMTP_USER` | `` | SMTP username |
 | `SMTP_PASS` | `` | SMTP password |
 | `SMTP_FROM` | `noreply@example.com` | Sender email address |
+| `CRON_SECRET` | `` | Secret for `/api/cron/*`. If empty, those endpoints are off |
 
 ### Client (`client/.env`)
 

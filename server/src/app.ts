@@ -7,6 +7,7 @@ import passport from "./config/passport.js";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { healthRouter } from "./routes/health.js";
+import { cronRouter } from "./routes/cron.js";
 import { authRouter } from "./routes/auth.js";
 import { usersRouter } from "./routes/users.js";
 import { rolesRouter } from "./routes/roles.js";
@@ -45,6 +46,7 @@ import { salarySlipsRouter } from "./routes/salarySlips.js";
 import { documentsRouter } from "./routes/documents.js";
 import { subscriptionsRouter } from "./routes/subscriptions.js";
 import { calendarRouter } from "./routes/calendar.js";
+import { statementImportRouter } from "./routes/statementImport.js";
 
 const app: Express = express();
 
@@ -61,12 +63,14 @@ app.use(
   }),
 );
 app.use(morgan("dev"));
+app.use("/api/statement-import", express.json({ limit: "2mb" })); // up to 2,000 rows
 app.use(express.json());
 app.use(cookieParser());
 app.use(passport.initialize());
 
 // Routes
 app.use("/api/health", healthRouter);
+app.use("/api/cron", cronRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/roles", rolesRouter);
@@ -107,6 +111,7 @@ app.use("/api/salary-slips", salarySlipsRouter);
 app.use("/api/documents", documentsRouter);
 app.use("/api/subscriptions", subscriptionsRouter);
 app.use("/api/calendar", calendarRouter);
+app.use("/api/statement-import", statementImportRouter);
 
 // Error handling
 app.use(errorHandler);

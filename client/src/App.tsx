@@ -7,6 +7,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
+import EmailLinkPage from "./pages/EmailLinkPage";
 import { ProtectedRoute } from "./components/features/auth/ProtectedRoute";
 
 // Signed-in pages load on demand
@@ -18,6 +19,7 @@ const CreditCardsPage = lazy(() => import("./pages/finance/CreditCardsPage"));
 const LoansPage = lazy(() => import("./pages/finance/LoansPage"));
 const IncomePage = lazy(() => import("./pages/finance/IncomePage"));
 const ExpensesPage = lazy(() => import("./pages/finance/ExpensesPage"));
+const StatementImportPage = lazy(() => import("./pages/finance/StatementImportPage"));
 const LendingPage = lazy(() => import("./pages/finance/LendingPage"));
 const NetWorthPage = lazy(() => import("./pages/finance/NetWorthPage"));
 const InvestmentsPage = lazy(() => import("./pages/finance/InvestmentsPage"));
@@ -48,6 +50,8 @@ function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="auth/callback" element={<AuthCallbackPage />} />
+        <Route path="auth/verify-email" element={<EmailLinkPage endpoint="/auth/verify-email" />} />
+        <Route path="auth/invite" element={<EmailLinkPage endpoint="/invites/accept" />} />
       </Route>
 
       {/* Authenticated routes — sidebar layout */}
@@ -71,6 +75,7 @@ function App() {
 
         <Route path="income" element={<IncomePage />} />
         <Route path="expenses" element={<ExpensesPage />} />
+        <Route path="expenses/import" element={<StatementImportPage />} />
         <Route path="lending" element={<LendingPage />} />
         <Route path="net-worth" element={<NetWorthPage />} />
         <Route path="investments" element={<InvestmentsPage />} />

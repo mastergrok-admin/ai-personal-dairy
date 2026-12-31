@@ -6,7 +6,7 @@
 | --------- | -------- | --------------------------------- |
 | Frontend  | Netlify  | 100 GB bandwidth, 300 build min   |
 | Backend   | Render / Railway | Render: 750h/mo auto-sleep; Railway: $5 credit trial |
-| Database  | Render / Railway | Render: 90-day Free; Railway: Managed Postgres |
+| Database  | Render / Railway | Render: 30-day Free; Railway: Managed Postgres |
 
 ## Frontend — Netlify
 
@@ -73,6 +73,10 @@ The `netlify.toml` at the repo root pre-configures these settings, so Netlify sh
      - `GOOGLE_CALLBACK_URL` = `https://your-server.onrender.com/api/auth/google/callback`
      - `MICROSOFT_CALLBACK_URL` = `https://your-server.onrender.com/api/auth/microsoft/callback`
 
+### Start Command
+
+`pnpm run start` runs `node --import tsx dist/index.js`. The compiled server imports `@diary/shared`, whose entry point is TypeScript source that plain Node cannot load. CI starts the production build on every push and pull request to catch this.
+
 ### Database Migrations & Seeding
 
 After deploying, run via Render Shell:
@@ -84,6 +88,13 @@ cd server && pnpm run db:push && pnpm run db:seed
 This creates the schema and seeds default roles and permissions. With `NODE_ENV=production`, the admin user is created only if `ADMIN_SEED_PASSWORD` is set, and `user@diary.app` only if `USER_SEED_PASSWORD` is set.
 
 > **Upgrading an older deployment:** earlier versions always created `user@diary.app` with a published default password. Deactivate that user, or change its password, if it exists in your database. `server/.env` was also committed to Git in the past, so rotate any value from it that you used in production.
+
+### Email Reminders
+
+1. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` on the server. Render's free web services block ports 25, 465 and 587, so use a provider that also offers port 2525.
+2. Set `CRON_SECRET` on the server to a long random string. A new Render Blueprint generates one for you.
+3. In the GitHub repo, open Settings > Secrets and variables > Actions and add `REMINDER_API_URL` (your server URL plus `/api`) and `CRON_SECRET` (the same value).
+4. Run the **Reminder emails** workflow once from the Actions tab to test it. After that it runs daily at about 07:47 India time. GitHub pauses scheduled workflows in public repos after 60 days without activity.
 
 ## Backend — Railway (Alternative)
 
@@ -132,7 +143,7 @@ This creates the schema and seeds default roles and permissions. With `NODE_ENV=
 
 ### Render
 - Web services spin down after 15 minutes of inactivity (first request after sleep takes ~30 seconds)
-- Free PostgreSQL databases expire after 90 days (you can recreate and re-migrate)
+- Free PostgreSQL databases expire 30 days after creation and are deleted 14 days later, along with their data. Upgrade or export before then
 - 750 free instance hours/month
 
 ## Custom Domain (Optional)

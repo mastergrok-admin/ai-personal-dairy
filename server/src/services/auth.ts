@@ -135,7 +135,8 @@ export async function getUserWithRolesAndPermissions(userId: string) {
     ),
   ];
 
-  const { passwordHash: _passwordHash, roles: _roles, ...userData } = user;
+  // The verification token must only reach the user by email
+  const { passwordHash: _passwordHash, verificationToken: _token, roles: _roles, ...userData } = user;
 
   return {
     user: userData,
