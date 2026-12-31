@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { api } from "@/services/api";
 import { formatINR, formatDate } from "@/utils/format";
 import toast from "react-hot-toast";
@@ -99,13 +100,14 @@ function ExpensesPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate(-1)} className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">←</button>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">{MONTH_NAMES[month - 1]} {year}</h1>
           <button onClick={() => navigate(1)} className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">→</button>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/expenses/import" className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Import statement</Link>
           <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Total: {formatINR(totalPaise)}</span>
           <ShimmerButton onClick={() => { setEditingId(null); setForm(defaultForm()); setShowAdd(true); }}>+ Add Expense</ShimmerButton>
         </div>

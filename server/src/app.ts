@@ -45,6 +45,7 @@ import { salarySlipsRouter } from "./routes/salarySlips.js";
 import { documentsRouter } from "./routes/documents.js";
 import { subscriptionsRouter } from "./routes/subscriptions.js";
 import { calendarRouter } from "./routes/calendar.js";
+import { statementImportRouter } from "./routes/statementImport.js";
 
 const app: Express = express();
 
@@ -61,6 +62,7 @@ app.use(
   }),
 );
 app.use(morgan("dev"));
+app.use("/api/statement-import", express.json({ limit: "2mb" })); // up to 2,000 rows
 app.use(express.json());
 app.use(cookieParser());
 app.use(passport.initialize());
@@ -107,6 +109,7 @@ app.use("/api/salary-slips", salarySlipsRouter);
 app.use("/api/documents", documentsRouter);
 app.use("/api/subscriptions", subscriptionsRouter);
 app.use("/api/calendar", calendarRouter);
+app.use("/api/statement-import", statementImportRouter);
 
 // Error handling
 app.use(errorHandler);

@@ -43,7 +43,7 @@ ai-personal-dairy/
 │   │   │   └── useTheme.tsx         # Dark/light mode via localStorage key "theme" and document.documentElement.classList
 │   │   ├── pages/
 │   │   │   ├── admin/               # AdminUsersPage, AdminRolesPage, AdminPermissionsPage
-│   │   │   ├── finance/             # FamilyPage, RemindersPage, ..., BudgetPage, GoalsPage, VehiclesPage,
+│   │   │   ├── finance/             # FamilyPage, RemindersPage, StatementImportPage, ..., BudgetPage, GoalsPage, VehiclesPage,
 │   │   │   │                        # CalendarPage, StocksPage, GSTPage, SalarySlipsPage, DocumentsPage, SubscriptionsPage
 │   │   │   ├── HomePage.tsx
 │   │   │   ├── LoginPage.tsx
@@ -442,6 +442,14 @@ Registering with an `inviteToken` requires a pending, unexpired invite sent to t
 | POST | `/` | Yes | Create expense |
 | PUT | `/:id` | Yes | Update expense |
 | DELETE | `/:id` | Yes | Soft delete |
+
+### Statement Import — `/api/statement-import/`
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| POST | `/` | Yes | Save reviewed bank statement rows: `{ familyMemberId, expenses[], income[] }`, up to 2,000 of each |
+
+The browser reads the CSV with `parseStatement()` from `@diary/shared`, so the file itself is never uploaded. Expenses already recorded for the member (same date, amount and description) are skipped, counting repeats. Credits are added up per source and month; a month that already has income for that source is reported and left unchanged.
 
 ### Personal Lending — `/api/lending/`
 
