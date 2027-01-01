@@ -14,6 +14,7 @@ export type MessageResult =
   | { kind: "credit"; amount: number }
   | { kind: "none" };
 
+// cspell:disable
 const AMOUNT = /(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/gi;
 const NOT_SPENDING = /(?:bal(?:ance)?|limit|lmt|avl|available|outstanding|total due|min(?:imum)? due)[^\d₹]{0,25}$/i;
 const DATE = /\b(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[-/. ]?(?:[a-z]{3}|\d{1,2})[-/. ]?\d{2,4})\b/gi;

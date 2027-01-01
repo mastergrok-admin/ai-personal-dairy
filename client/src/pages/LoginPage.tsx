@@ -6,6 +6,7 @@ import { LoginForm } from "@/components/features/auth/LoginForm";
 import { OAuthButtons } from "@/components/features/auth/OAuthButtons";
 import { AuroraText } from "@/components/ui/aurora-text";
 import { LoadingScreen } from "@/components/ui/loading-screen";
+import { afterSignIn } from "@/lib/join";
 import { isNativeApp } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
@@ -23,7 +24,7 @@ function LoginPage() {
   }, [searchParams]);
 
   if (isLoading) return <LoadingScreen />;
-  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
+  if (isAuthenticated) return <Navigate to={afterSignIn()} replace />;
 
   return (
     <div

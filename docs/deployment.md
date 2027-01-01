@@ -95,6 +95,14 @@ This creates the schema and seeds default roles and permissions. With `NODE_ENV=
 3. In the GitHub repo, open Settings > Secrets and variables > Actions and add `REMINDER_API_URL` (your server URL plus `/api`) and `CRON_SECRET` (the same value).
 4. Run the **Reminder emails** workflow once from the Actions tab to test it. After that it runs daily at about 07:47 India time. GitHub pauses scheduled workflows in public repos after 60 days without activity.
 
+### Features That Need Settings
+
+| Feature | Needs |
+|---------|-------|
+| Monthly report and reminder emails | SMTP settings on Render, plus the `REMINDER_API_URL` and `CRON_SECRET` GitHub secrets |
+| Invitation emails | SMTP. Without it, the owner shares the link by hand |
+| Daily prices | Outbound access to `portal.amfiindia.com` and `nsearchives.nseindia.com` |
+
 ### Reset the Database (deletes everything)
 
 The **Reset database** workflow erases every user and all their data, then recreates the tables, roles and admin user. There is no undo.

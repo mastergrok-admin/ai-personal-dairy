@@ -11,6 +11,7 @@ const config: CapacitorConfig = {
     // session cookies and need a CORS exception.
     CapacitorHttp: { enabled: true },
     CapacitorCookies: { enabled: true },
+    LocalNotifications: { smallIcon: "ic_stat_rupee", iconColor: "#2563EB" },
     // The page draws behind the system bars; see --safe-top in index.css
     SystemBars: { style: "DARK", initialViewportFitValueHint: "cover" },
   },

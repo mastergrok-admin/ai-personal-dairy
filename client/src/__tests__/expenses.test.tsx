@@ -5,6 +5,7 @@ import { apiResult } from "@/services/api";
 import { rankCategories } from "@/utils/expenses";
 
 vi.mock("@/services/api", () => ({ apiResult: vi.fn() }));
+vi.mock("@/utils/budget", () => ({ warnAboutBudget: vi.fn() }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { name: "Asha" } }) }));
 
 beforeEach(() => {

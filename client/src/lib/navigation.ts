@@ -3,6 +3,9 @@ import {
   Bell,
   Calculator,
   CalendarDays,
+  CalendarSync,
+  CircleHelp,
+  FileBarChart,
   Car,
   CircleUser,
   Coins,
@@ -51,6 +54,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/overview", label: "Overview", icon: LayoutDashboard },
       { to: "/net-worth", label: "Net Worth", icon: PieChart },
       { to: "/calendar", label: "Calendar", icon: CalendarDays },
+      { to: "/report", label: "Monthly Report", icon: FileBarChart },
     ],
   },
   {
@@ -70,7 +74,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/passive-income", label: "Passive Income", icon: Coins },
       { to: "/expenses", label: "Expenses", icon: ShoppingCart },
       { to: "/subscriptions", label: "Subscriptions", icon: Repeat },
-      { to: "/budget", label: "Budget", icon: PiggyBank },
+      { to: "/recurring", label: "Repeating", icon: CalendarSync },
     ],
   },
   {
@@ -78,7 +82,14 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/investments", label: "Investments", icon: BarChart3 },
       { to: "/stocks", label: "Stocks", icon: CandlestickChart },
+    ],
+  },
+  {
+    label: "Planning",
+    items: [
+      { to: "/budget", label: "Budget", icon: PiggyBank },
       { to: "/goals", label: "Goals", icon: Target },
+      { to: "/afford", label: "Can I Afford It?", icon: CircleHelp },
     ],
   },
   {

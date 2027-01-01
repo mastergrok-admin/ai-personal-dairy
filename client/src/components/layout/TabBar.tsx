@@ -4,7 +4,7 @@ import { TAB_ITEMS, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 /** Phone navigation. Screens that aren't a tab belong to More. */
-export function TabBar({ onAdd }: { onAdd: () => void }) {
+export function TabBar({ canAdd, onAdd }: { canAdd: boolean; onAdd: () => void }) {
   const { pathname } = useLocation();
   const isTab = TAB_ITEMS.some((t) => t.to === pathname);
 
@@ -32,7 +32,7 @@ export function TabBar({ onAdd }: { onAdd: () => void }) {
     >
       <div className="mx-auto flex h-[var(--tab-bar)] max-w-lg">
         {TAB_ITEMS.slice(0, 2).map(tab)}
-        <div className="flex flex-1 items-center justify-center">
+        {canAdd && <div className="flex flex-1 items-center justify-center">
           <button
             type="button"
             onClick={onAdd}
@@ -41,7 +41,7 @@ export function TabBar({ onAdd }: { onAdd: () => void }) {
           >
             <Plus className="h-6 w-6" />
           </button>
-        </div>
+        </div>}
         {TAB_ITEMS.slice(2).map(tab)}
       </div>
     </nav>

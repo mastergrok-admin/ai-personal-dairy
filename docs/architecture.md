@@ -196,10 +196,10 @@ ai-personal-dairy/
 | **Loan** | id, userId, familyMemberId, lenderName, loanType (home/car/personal/education/gold/other), principalAmount, outstandingAmount, emiAmount (BigInt paise), interestRate, tenureMonths, startDate, endDate?, emiDueDate, lastEmiPaidOn?, isActive | Loan with EMI tracking; an EMI counts as paid when `lastEmiPaidOn` falls in the current month |
 | **Reminder** | id, userId, type (credit_card_due/loan_emi/balance_update/custom), title, description?, linkedEntityId?, linkedEntityType?, dueDate?, recurringDay?, frequency (once/monthly/quarterly/yearly), isActive | Auto-generated and custom reminders |
 | **Income** | id, userId, familyMemberId, source (salary/business/rental/freelance/agricultural/pension/other), amount (BigInt paise), month (1–12), year, fiscalYear (e.g. "2025-26"), description?, isActive | Income entry per source per month; upserts on duplicate month+source |
-| **Expense** | id, userId, familyMemberId, category (groceries/vegetables_fruits/fuel/transport/school_fees/medical/utilities/internet_mobile/religious/eating_out/clothing/rent/household/other), amount (BigInt paise), date, description?, isActive | Individual expense with category |
+| **Expense** | id, userId, familyMemberId, category (groceries/vegetables_fruits/fuel/transport/school_fees/medical/utilities/internet_mobile/religious/eating_out/clothing/rent/household/other), amount (BigInt paise), date, description?, addedById?, isActive | Individual expense with category |
 | **PersonalLending** | id, userId, direction (lent/borrowed), personName, personPhone?, principalAmount (BigInt paise), date, purpose?, expectedRepaymentDate?, status (outstanding/partially_repaid/settled), notes?, isActive | Lending/borrowing record; status auto-updated on repayment |
 | **LendingRepayment** | id, lendingId, amount (BigInt paise), date, notes | Repayment toward a personal lending record |
-| **MutualFund** | id, userId, familyMemberId, fundName, amcName, schemeType (equity/debt/hybrid/elss/liquid/index/other), folioLast4?, sipAmount (BigInt paise)?, sipDate (1–28)?, sipStartDate?, isActive | Mutual fund holding with SIP metadata |
+| **MutualFund** | id, userId, familyMemberId, fundName, amcName, schemeType (equity/debt/hybrid/elss/liquid/index/other), folioLast4?, sipAmount (BigInt paise)?, sipDate (1–28)?, sipStartDate?, schemeCode?, currentNav?, navDate?, isActive | Mutual fund holding with SIP metadata, linked to an AMFI scheme for daily prices |
 | **MFTransaction** | id, fundId, type (sip/lumpsum/redemption/switch_in/switch_out/dividend/bonus), amount (BigInt paise), units (Float)?, nav (Float)?, date, notes? | Individual MF transaction; used to compute totalUnits and investedPaise |
 | **PPFAccount** | id, userId, familyMemberId, accountLast4?, bankOrPostOffice, openingDate, maturityDate, currentBalance (BigInt paise), annualContribution (BigInt paise), balanceUpdatedAt, isActive | PPF account with manual balance update |
 | **EPFAccount** | id, userId, familyMemberId, uanLast4?, employerName, monthlyEmployeeContrib (BigInt paise), monthlyEmployerContrib (BigInt paise), currentBalance (BigInt paise), balanceUpdatedAt, isActive | EPF account with monthly contribution tracking |
@@ -218,6 +218,9 @@ ai-personal-dairy/
 | **FinancialGoal** | id, userId, name, category (home_purchase/vehicle/education/wedding/retirement/emergency_fund/travel/medical/other), targetAmount, targetDate, currentAmount, notes?, isAchieved, isActive | Long-term financial goal tracker |
 | **Vehicle** | id, userId, familyMemberId, vehicleType (car/two_wheeler/commercial/tractor/other), make, model, yearOfManufacture, registrationLast4?, fuelType (petrol/diesel/cng/electric/hybrid/other), purchaseDate?, purchasePrice?, currentValue, linkedLoanId?, insurancePolicyId?, pucExpiryDate?, rcRenewalDate?, notes?, isActive | Vehicle details with maintenance tracking |
 | **VehicleService** | id, vehicleId, date, odometer?, serviceCentre?, cost (BigInt paise), description? | Maintenance/service history for a vehicle |
+| **HouseholdMember** | userId (PK), ownerId, role (editor/viewer) | Gives a user access to another user's finances. One household per user |
+| **HouseholdInvite** | id, ownerId, email, role, tokenHash, expiresAt | Invitation tied to one email address; only the token's hash is stored |
+| **RecurringEntry** | id, userId, familyMemberId, kind (expense/income/sip), expenseCategory?, incomeSource?, fundId?, amount (BigInt paise), description?, everyMonths (1/3/6/12), dayOfMonth, nextDate, endDate?, isActive | Template that creates an entry each time it falls due |
 | **StockHolding** | id, userId, familyMemberId, companyName, tickerSymbol, exchange (nse/bse), brokerName?, dematLast4?, currentPrice (BigInt paise), priceUpdatedAt, isActive | Listed stock; price updated manually |
 | **StockTransaction** | id, holdingId, type (buy/sell/dividend/bonus/split), quantity (Float; for splits, new shares per old share), price (BigInt paise), date, brokerage (BigInt paise), notes? | Replayed in date order to derive units, average cost, realized and unrealized P&L |
 | **BusinessProfile** | id, userId (unique), businessName, gstNumber?, pan? (last 4), isComposition | Business details for GST |
@@ -720,6 +723,47 @@ Each person who opted in gets at most one email a day, listing calendar items du
 | GET | `/?month=4&year=2026` | Yes | Dated events from every module (card bills, EMIs, SIPs, chit funds, maturities, premiums, subscriptions, GST, reminders, goals, vehicles, documents, lending) with in/out totals |
 
 
+### Shared Access — /api/household/
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/` | Yes | Your role, people with access and open invitations |
+| POST | `/invites` | Owner | Invite an email address (body: `email`, `role`). Returns the link, and emails it if SMTP is set up |
+| GET | `/invites/preview?token=` | No | Who is inviting whom, before signing in |
+| POST | `/invites/accept` | Yes | Join (body: `token`). The signed-in email must match the invitation |
+| DELETE | `/invites/:id` | Owner | Cancel an invitation |
+| PUT | `/members/:userId` | Owner | Change access |
+| DELETE | `/members/:userId` | Owner, or yourself | Remove access, or leave |
+
+### Repeating Entries — /api/recurring/
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/` | Yes | List entries with the next date |
+| POST | `/` | Yes | Create. A past first date adds what was missed |
+| PUT | `/:id` | Yes | Change amount, note or last date; pause or resume |
+| DELETE | `/:id` | Yes | Stop. Entries already added stay |
+
+### Reports — /api/reports/
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/monthly?month=&year=` | Yes | Income, spending, savings, changes and largest expenses |
+| GET | `/monthly.pdf?month=&year=` | Yes | The same as a PDF |
+| POST | `/email` | Yes | Email the PDF to yourself (501 without SMTP) |
+| GET, PUT | `/settings` | Yes | Monthly report emails on or off. Sent by the daily cron job |
+
+### Planning and Prices
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/api/planning/picture` | Yes | Averages, EMIs, goals, cash and bills due; input for `assessPurchase` |
+| GET | `/api/prices/schemes?q=` | Yes | Search AMFI mutual fund schemes |
+| POST | `/api/prices/update` | Yes | Apply the latest published prices |
+| GET | `/api/calendar/upcoming?days=` | Yes | Events due in the next 1-90 days, without paid bills |
+| GET | `/api/budget/alerts` | Yes | Categories at 80% or more of this month's budget |
+| GET | `/api/tax/export?fiscalYear=` | Yes | Excel workbook of income, TDS, deductions and GST |
+
 ## Package Dependencies
 
 ```
@@ -804,6 +848,18 @@ The Android build reads `client/.env.android` instead. Its release signing uses 
 The app serves the built client from `https://localhost` inside a WebView. `CapacitorHttp` sends API calls through Android's native HTTP stack, so the server's httpOnly `SameSite=Lax` cookies work and no CORS change is needed. Use `isNativeApp` from `client/src/lib/platform.ts` for app-only behavior.
 
 **App lock** (`useAppLock`) asks for a fingerprint, face or the phone's PIN when the app opens or returns after a minute. It is optional and stored on the phone. It guards the screen, not the account: the session is still the 7-day cookie, so a password is needed once that expires. Nothing loads before the first unlock. "Sign in with password instead" signs out first.
+
+### Shared family access
+
+Every finance route in `app.ts` runs `authenticate`, then `useHousehold`. For a household member, `useHousehold` sets `req.userId` to the **owner** and keeps the signed-in person in `req.actorId`. Services therefore need no changes: they keep filtering by `userId`. It also rejects writes from viewers, apart from their own email settings. Use `actorId` for anything personal to the person signed in. A member's own records are kept and return when they leave.
+
+### Daily upkeep
+
+The free server sleeps, so it can't run timers. `useHousehold` calls `runDailyUpkeep` on a user's first request each day (India time). It adds repeating entries that fell due and refreshes prices in the background from AMFI (mutual funds) and NSE (closing share prices).
+
+### On-device features
+
+Receipt photos are read in the browser with Tesseract, and pasted bank messages by `parseTransactionMessage`. Neither is uploaded. Due-date notifications in the Android app are scheduled on the phone and refreshed each time the app opens, so no push service is needed.
 
 ### Session renewal
 

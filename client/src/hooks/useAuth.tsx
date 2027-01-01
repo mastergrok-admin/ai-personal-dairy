@@ -7,6 +7,7 @@ import {
   useRef,
   type ReactNode,
 } from "react";
+import { stopNotifications } from "@/lib/notifications";
 import { api } from "@/services/api";
 import type {
   AuthUser,
@@ -19,6 +20,8 @@ interface AuthState {
   user: AuthUser | null;
   roles: AuthRole[];
   permissions: string[];
+  /** Set when working on someone else's finances */
+  household: AuthResponse["household"];
   isAuthenticated: boolean;
   isLoading: boolean;
 }
@@ -39,6 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: null,
     roles: [],
     permissions: [],
+    household: null,
     isAuthenticated: false,
     isLoading: true,
   });
@@ -48,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: data.user,
       roles: data.roles,
       permissions: data.permissions,
+      household: data.household,
       isAuthenticated: true,
       isLoading: false,
     });
@@ -58,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: null,
       roles: [],
       permissions: [],
+      household: null,
       isAuthenticated: false,
       isLoading: false,
     });
@@ -124,6 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     try {
       await api.post("/auth/logout");
+      await stopNotifications();
     } finally {
       clearAuth();
     }

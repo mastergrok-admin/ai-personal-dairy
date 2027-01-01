@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { PiggyBank, ChevronLeft, ChevronRight, Plus, Save, Copy } from "lucide-react";
+import { BudgetAlerts } from "@/components/features/budget/BudgetAlerts";
 import { EmergencyFundCard } from "@/components/features/dashboard/EmergencyFundCard";
 import { apiResult } from "@/services/api";
 import type { BudgetResponse, BudgetVsActualResponse, ExpenseCategory } from "@diary/shared";
@@ -147,6 +148,8 @@ export default function BudgetPage() {
           )}
         </div>
       </div>
+
+      <BudgetAlerts key={`alerts-${editMode}`} />
 
       <EmergencyFundCard />
 

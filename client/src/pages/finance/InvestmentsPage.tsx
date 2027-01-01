@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { api } from "@/services/api";
+import { api, apiResult } from "@/services/api";
 import { formatINR, formatDate } from "@/utils/format";
 import toast from "react-hot-toast";
 import type {
@@ -23,6 +23,8 @@ import {
   GOLD_PURITY_LABELS,
   PROPERTY_TYPE_LABELS,
 } from "@diary/shared";
+import { SchemePicker } from "@/components/features/investments/SchemePicker";
+import { UpdatePricesButton } from "@/components/features/investments/UpdatePricesButton";
 import { Modal } from "@/components/ui/modal";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -47,7 +49,7 @@ const labelCls = "block text-sm font-medium text-slate-700 dark:text-slate-300 m
 const MF_SCHEME_TYPES = Object.keys(MF_SCHEME_TYPE_LABELS) as Array<keyof typeof MF_SCHEME_TYPE_LABELS>;
 const MF_TX_TYPES: MFTransactionType[] = ["sip","lumpsum","redemption","switch_in","switch_out","dividend","bonus"];
 
-interface MFForm { familyMemberId: string; fundName: string; amcName: string; schemeType: string; folioLast4: string; sipAmount: string; sipDate: string }
+interface MFForm { familyMemberId: string; fundName: string; amcName: string; schemeType: string; folioLast4: string; sipAmount: string; sipDate: string; schemeCode: string }
 interface MFTxForm { type: MFTransactionType; amount: string; units: string; nav: string; date: string; notes: string }
 
 function MFTab({ members }: { members: FamilyMemberResponse[] }) {
@@ -55,7 +57,7 @@ function MFTab({ members }: { members: FamilyMemberResponse[] }) {
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<MFForm>({ familyMemberId: "", fundName: "", amcName: "", schemeType: "equity", folioLast4: "", sipAmount: "", sipDate: "" });
+  const [form, setForm] = useState<MFForm>({ familyMemberId: "", fundName: "", amcName: "", schemeType: "equity", folioLast4: "", sipAmount: "", sipDate: "", schemeCode: "" });
   const [submitting, setSubmitting] = useState(false);
   const [txTargetId, setTxTargetId] = useState<string | null>(null);
   const [txForm, setTxForm] = useState<MFTxForm>({ type: "sip", amount: "", units: "", nav: "", date: new Date().toISOString().slice(0, 10), notes: "" });
@@ -74,6 +76,8 @@ function MFTab({ members }: { members: FamilyMemberResponse[] }) {
   async function submitFund(e: React.FormEvent) {
     e.preventDefault();
     const body: any = { familyMemberId: form.familyMemberId, fundName: form.fundName, amcName: form.amcName, schemeType: form.schemeType };
+    const savedCode = funds.find(f => f.id === editingId)?.schemeCode ?? "";
+    if (form.schemeCode !== savedCode) body.schemeCode = form.schemeCode || null;
     if (form.folioLast4.length === 4) body.folioLast4 = form.folioLast4;
     if (form.sipAmount) body.sipAmount = parseFloat(form.sipAmount);
     if (form.sipDate) body.sipDate = parseInt(form.sipDate);
@@ -82,7 +86,8 @@ function MFTab({ members }: { members: FamilyMemberResponse[] }) {
       if (editingId) { await api.put(`/mutual-funds/${editingId}`, body); toast.success("Updated"); }
       else { await api.post("/mutual-funds", body); toast.success("Fund added"); }
       setShowAdd(false); setEditingId(null);
-      setForm({ familyMemberId: "", fundName: "", amcName: "", schemeType: "equity", folioLast4: "", sipAmount: "", sipDate: "" });
+      setForm({ familyMemberId: "", fundName: "", amcName: "", schemeType: "equity", folioLast4: "", sipAmount: "", sipDate: "", schemeCode: "" });
+      if (body.schemeCode) await apiResult("/prices/update", { method: "POST", silent: true });
       await load();
     } catch { toast.error("Failed"); }
     finally { setSubmitting(false); }
@@ -109,7 +114,8 @@ function MFTab({ members }: { members: FamilyMemberResponse[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        {funds.length > 0 && <UpdatePricesButton onUpdated={load} />}
         <ShimmerButton onClick={() => { setEditingId(null); setShowAdd(true); }}>+ Add Fund</ShimmerButton>
       </div>
 
@@ -120,6 +126,12 @@ function MFTab({ members }: { members: FamilyMemberResponse[] }) {
               <option value="">Select…</option>
               {members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>
+          </div>
+          <div className="sm:col-span-2">
+            <SchemePicker
+              code={form.schemeCode}
+              onChange={scheme => setForm(f => ({ ...f, schemeCode: scheme?.code ?? "", fundName: scheme && !f.fundName ? scheme.name : f.fundName }))}
+            />
           </div>
           <div><label className={labelCls}>Fund Name *</label>
             <input type="text" value={form.fundName} onChange={e => setForm(f => ({ ...f, fundName: e.target.value }))} required className={inputCls} placeholder="Parag Parikh Flexi Cap" />
@@ -201,7 +213,8 @@ function MFTab({ members }: { members: FamilyMemberResponse[] }) {
                   <span className="text-xs px-2 py-0.5 rounded-full bg-ocean-100 text-ocean-700 dark:bg-ocean-900/30 dark:text-ocean-400">{MF_SCHEME_TYPE_LABELS[fund.schemeType]}</span>
                 </div>
                 <p className="text-xs text-slate-400">{fund.amcName}{fund.folioLast4 ? ` · Folio …${fund.folioLast4}` : ""} · {fund.familyMember?.name}</p>
-                <div className="grid grid-cols-3 gap-x-4 text-xs mt-2">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs mt-2 sm:grid-cols-4">
+                  <div><span className="text-slate-400">Value</span><p className="font-semibold text-slate-800 dark:text-slate-200">{formatINR(fund.currentValue)}</p><span className="text-slate-400">{fund.currentNav && fund.navDate ? `₹${fund.currentNav} on ${formatDate(fund.navDate)}` : "At cost, no price yet"}</span></div>
                   <div><span className="text-slate-400">Units</span><p className="font-semibold text-slate-800 dark:text-slate-200">{fund.totalUnits.toFixed(3)}</p></div>
                   <div><span className="text-slate-400">Invested</span><p className="font-semibold text-slate-800 dark:text-slate-200">{formatINR(fund.investedPaise)}</p></div>
                   {fund.sipAmount ? <div><span className="text-slate-400">SIP</span><p className="font-semibold text-slate-800 dark:text-slate-200">{formatINR(fund.sipAmount)}/mo</p></div> : null}
@@ -209,7 +222,7 @@ function MFTab({ members }: { members: FamilyMemberResponse[] }) {
               </div>
               <div className="flex flex-col gap-1.5">
                 <button onClick={() => setTxTargetId(fund.id)} className="text-xs px-2.5 py-1 rounded-lg bg-ocean-700 text-white hover:bg-ocean-600">+ Txn</button>
-                <button onClick={() => { setEditingId(fund.id); setForm({ familyMemberId: fund.familyMemberId, fundName: fund.fundName, amcName: fund.amcName, schemeType: fund.schemeType, folioLast4: fund.folioLast4 ?? "", sipAmount: fund.sipAmount ? String(fund.sipAmount / 100) : "", sipDate: fund.sipDate ? String(fund.sipDate) : "" }); setShowAdd(true); }} className="text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300">Edit</button>
+                <button onClick={() => { setEditingId(fund.id); setForm({ familyMemberId: fund.familyMemberId, fundName: fund.fundName, amcName: fund.amcName, schemeType: fund.schemeType, folioLast4: fund.folioLast4 ?? "", sipAmount: fund.sipAmount ? String(fund.sipAmount / 100) : "", sipDate: fund.sipDate ? String(fund.sipDate) : "", schemeCode: fund.schemeCode ?? "" }); setShowAdd(true); }} className="text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300">Edit</button>
                 <button onClick={() => setDeleteTargetId(fund.id)} className="text-xs px-2.5 py-1 rounded-lg border border-red-300 dark:border-red-800 text-red-500">Delete</button>
               </div>
             </div>

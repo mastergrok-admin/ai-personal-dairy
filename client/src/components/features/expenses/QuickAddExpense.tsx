@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
 import {
   EXPENSE_CATEGORY_LABELS,
+  type DetectedExpense,
   type ExpenseCategory,
   type ExpenseResponse,
   type FamilyMemberResponse,
@@ -9,10 +10,12 @@ import {
 import { Field } from "@/components/ui/page-kit";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { cardCls, inputCls } from "@/components/ui/styles";
+import { ReadExpense } from "./ReadExpense";
 import { useAuth } from "@/hooks/useAuth";
 import { apiResult } from "@/services/api";
 import { cn } from "@/lib/utils";
 import { dateInputToIso, formatINR, todayInput } from "@/utils/format";
+import { warnAboutBudget } from "@/utils/budget";
 import { EXPENSE_CATEGORIES } from "@/utils/expenses";
 
 const MEMBER_KEY = "expenseMember";
@@ -86,10 +89,20 @@ export function QuickAddExpense({ members, frequentCategories, onAdded, bare, au
     setDescription("");
     amountRef.current?.focus();
     onAdded(res.data);
+    void warnAboutBudget(category);
+  }
+
+  function fillIn(found: DetectedExpense) {
+    setAmount(String(found.amount));
+    setDescription(found.description);
+    setCategory(found.category === "other" ? null : found.category); // better asked than guessed
+    if (found.date && found.date <= todayInput()) setDate(found.date);
+    toast.success("Filled in. Check it, then add");
   }
 
   return (
     <form onSubmit={handleSubmit} className={cn("space-y-4", !bare && cn(cardCls, "p-4 sm:p-5"))}>
+      <ReadExpense onRead={fillIn} />
       <Field label="Amount (₹)">
         <input
           ref={amountRef}
