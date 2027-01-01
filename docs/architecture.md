@@ -31,6 +31,7 @@ ai-personal-dairy/
 │   │   │   ├── features/
 │   │   │   │   ├── auth/            # LoginForm, RegisterForm, OAuthButtons, ProtectedRoute
 │   │   │   │   ├── dashboard/       # AssetAllocation, EmergencyFundCard
+│   │   │   │   ├── expenses/        # QuickAddExpense, CategoryRanking, ColumnChart
 │   │   │   │   └── admin/           # UserTable, RoleManager, PermissionManager
 │   │   │   ├── ui/                  # Primitive UI: command-palette, modal, page-kit, styles, skeleton, etc.
 │   │   │   └── layout/              # Header, Layout
@@ -448,7 +449,7 @@ Registering with an `inviteToken` requires a pending, unexpired invite sent to t
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/` | Yes | List expenses (`?month=`, `?year=`, `?category=`) |
-| GET | `/summary` | Yes | Monthly category totals (`?month=` and `?year=` required) |
+| GET | `/summary` | Yes | Month total, category totals and daily totals, with the previous month and a six-month trend (`?month=` and `?year=` required). `?throughDay=` limits the previous month to the same days, for a month in progress |
 | POST | `/` | Yes | Create expense |
 | PUT | `/:id` | Yes | Update expense |
 | DELETE | `/:id` | Yes | Soft delete |

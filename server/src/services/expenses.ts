@@ -1,5 +1,11 @@
+import type { ExpenseMonthTotal, ExpenseSummaryResponse } from "@diary/shared";
 import { prisma } from "../models/prisma.js";
 import { assertFamilyMember } from "../utils/ownership.js";
+
+/** First instant of a month. `month` is 1-12 and may overflow into other years. */
+function monthStart(year: number, month: number): Date {
+  return new Date(Date.UTC(year, month - 1, 1));
+}
 
 export async function listExpenses(
   userId: string,
@@ -7,34 +13,74 @@ export async function listExpenses(
   year?: number,
   category?: string
 ) {
-  const start = month && year ? new Date(year, month - 1, 1) : undefined;
-  const end = month && year ? new Date(year, month, 0, 23, 59, 59) : undefined;
+  const start = month && year ? monthStart(year, month) : undefined;
+  const end = month && year ? monthStart(year, month + 1) : undefined;
   return prisma.expense.findMany({
     where: {
       userId,
       isActive: true,
-      ...(start && end && { date: { gte: start, lte: end } }),
+      ...(start && end && { date: { gte: start, lt: end } }),
       ...(category && { category: category as any }),
     },
     include: { familyMember: { select: { name: true, relationship: true } } },
-    orderBy: { date: "desc" },
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
   });
 }
 
-export async function getExpenseSummary(userId: string, month: number, year: number) {
-  const start = new Date(year, month - 1, 1);
-  const end = new Date(year, month, 0, 23, 59, 59);
+const TREND_MONTHS = 6;
+
+/**
+ * Totals for a month with comparisons. Pass `throughDay` for a month still in
+ * progress, so it is compared with the same days of the previous month.
+ */
+export async function getExpenseSummary(
+  userId: string,
+  month: number,
+  year: number,
+  throughDay?: number,
+): Promise<ExpenseSummaryResponse> {
   const expenses = await prisma.expense.findMany({
-    where: { userId, isActive: true, date: { gte: start, lte: end } },
+    where: {
+      userId,
+      isActive: true,
+      date: { gte: monthStart(year, month - TREND_MONTHS + 1), lt: monthStart(year, month + 1) },
+    },
+    select: { category: true, amount: true, date: true },
   });
-  const byCategory: Record<string, number> = {};
-  let total = 0;
+
+  const totals = (monthsAgo: number, lastDay = 31): ExpenseMonthTotal => {
+    const start = monthStart(year, month - monthsAgo);
+    const result: ExpenseMonthTotal = {
+      month: start.getUTCMonth() + 1,
+      year: start.getUTCFullYear(),
+      totalPaise: 0,
+      byCategory: {},
+    };
+    for (const e of expenses) {
+      if (
+        e.date.getUTCFullYear() !== result.year ||
+        e.date.getUTCMonth() + 1 !== result.month ||
+        e.date.getUTCDate() > lastDay
+      ) continue;
+      const amount = Number(e.amount);
+      result.totalPaise += amount;
+      result.byCategory[e.category] = (result.byCategory[e.category] ?? 0) + amount;
+    }
+    return result;
+  };
+
+  const thisMonth = monthStart(year, month);
+  const daily = Array<number>(new Date(Date.UTC(year, month, 0)).getUTCDate()).fill(0);
   for (const e of expenses) {
-    const amt = Number(e.amount);
-    byCategory[e.category] = (byCategory[e.category] ?? 0) + amt;
-    total += amt;
+    if (e.date >= thisMonth) daily[e.date.getUTCDate() - 1] += Number(e.amount);
   }
-  return { month, year, totalPaise: total, byCategory };
+
+  return {
+    ...totals(0),
+    daily,
+    previous: totals(1, throughDay),
+    trend: Array.from({ length: TREND_MONTHS }, (_, i) => totals(TREND_MONTHS - 1 - i)),
+  };
 }
 
 export async function createExpense(

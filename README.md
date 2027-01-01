@@ -19,6 +19,7 @@ An AI-powered personal diary application built as a fullstack TypeScript monorep
 
 - Bank accounts, fixed deposits, credit cards, loans and personal lending
 - Bank statement import (CSV) with suggested categories and duplicate detection
+- Quick daily expense entry, with spending ranked by category and compared month to month
 - Income, salary slips, expenses, subscriptions and budgets, with an emergency fund tracker
 - Investments (mutual funds, PPF, EPF, NPS, gold, property) and stocks with average-cost P&L
 - Tax planner, GST tracker and insurance
