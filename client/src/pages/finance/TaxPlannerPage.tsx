@@ -349,7 +349,7 @@ export default function TaxPlannerPage() {
           })}
         </div>
         <p className="mt-3 text-xs text-slate-400">
-          Click a regime to set it as preferred. Includes 4% cess. Standard deduction applied automatically.
+          Click a regime to set it as preferred. Includes 4% cess and the standard deduction, but not the surcharge on income above ₹50 lakh. An estimate: check with your CA before filing.
         </p>
       </section>
 
