@@ -171,3 +171,18 @@ export async function apiResult<T>(
     return { success: false, error };
   }
 }
+
+/** Fetches a file the server makes, such as a PDF. Throws with a readable message. */
+export async function fetchFile(endpoint: string): Promise<Blob> {
+  const get = () => fetchWhenAwake(`${API_BASE_URL}${endpoint}`, { credentials: "include" }, true);
+  let response = await get();
+  if (response.status === 401) {
+    await fetch(`${API_BASE_URL}/auth/refresh`, { method: "POST", credentials: "include" });
+    response = await get();
+  }
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error || "The file could not be downloaded");
+  }
+  return response.blob();
+}

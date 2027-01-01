@@ -317,43 +317,50 @@ model User {
 
   emailRemindersEnabled Boolean   @default(false)
   reminderDaysBefore    Int       @default(3)
+  monthlyReportEnabled  Boolean   @default(false)
+  monthlyReportSentFor  String? // last month emailed, e.g. "2026-12"
   remindersEmailedOn    DateTime? // last day a reminder run covered
 
-  roles             UserRole[]
-  refreshTokens     RefreshToken[]
-  passwordReset     PasswordReset?
-  invites           Invite[]
-  familyMembers     FamilyMember[]
-  bankAccounts      BankAccount[]
-  creditCards       CreditCard[]
-  loans             Loan[]
-  reminders         Reminder[]
-  fixedDeposits     FixedDeposit[]
-  incomes           Income[]
-  expenses          Expense[]
-  personalLendings  PersonalLending[]
-  mutualFunds       MutualFund[]
-  ppfAccounts       PPFAccount[]
-  epfAccounts       EPFAccount[]
-  npsAccounts       NPSAccount[]
-  postOfficeSchemes PostOfficeScheme[]
-  sgbHoldings       SGBHolding[]
-  chitFunds         ChitFund[]
-  goldHoldings      GoldHolding[]
-  properties        Property[]
-  insurancePolicies InsurancePolicy[]
-  taxProfile        TaxProfile?
-  taxDeductions     TaxDeduction[]
-  passiveIncomes    PassiveIncome[]
-  budgets           Budget[]
-  financialGoals    FinancialGoal[]
-  vehicles          Vehicle[]
-  stockHoldings     StockHolding[]
-  businessProfile   BusinessProfile?
-  gstEntries        GSTEntry[]
-  salarySlips       SalarySlip[]
-  documentRecords   DocumentRecord[]
-  subscriptions     Subscription[]
+  roles               UserRole[]
+  refreshTokens       RefreshToken[]
+  passwordReset       PasswordReset?
+  householdMembership HouseholdMember?   @relation("HouseholdMember")
+  householdMembers    HouseholdMember[]  @relation("HouseholdOwner")
+  householdInvites    HouseholdInvite[]
+  recurringEntries    RecurringEntry[]
+  addedExpenses       Expense[]          @relation("ExpenseAddedBy")
+  invites             Invite[]
+  familyMembers       FamilyMember[]
+  bankAccounts        BankAccount[]
+  creditCards         CreditCard[]
+  loans               Loan[]
+  reminders           Reminder[]
+  fixedDeposits       FixedDeposit[]
+  incomes             Income[]
+  expenses            Expense[]
+  personalLendings    PersonalLending[]
+  mutualFunds         MutualFund[]
+  ppfAccounts         PPFAccount[]
+  epfAccounts         EPFAccount[]
+  npsAccounts         NPSAccount[]
+  postOfficeSchemes   PostOfficeScheme[]
+  sgbHoldings         SGBHolding[]
+  chitFunds           ChitFund[]
+  goldHoldings        GoldHolding[]
+  properties          Property[]
+  insurancePolicies   InsurancePolicy[]
+  taxProfile          TaxProfile?
+  taxDeductions       TaxDeduction[]
+  passiveIncomes      PassiveIncome[]
+  budgets             Budget[]
+  financialGoals      FinancialGoal[]
+  vehicles            Vehicle[]
+  stockHoldings       StockHolding[]
+  businessProfile     BusinessProfile?
+  gstEntries          GSTEntry[]
+  salarySlips         SalarySlip[]
+  documentRecords     DocumentRecord[]
+  subscriptions       Subscription[]
 
   @@index([provider, providerId])
 }
@@ -456,6 +463,7 @@ model FamilyMember {
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
+  recurringEntries  RecurringEntry[]
   bankAccounts      BankAccount[]
   creditCards       CreditCard[]
   loans             Loan[]
@@ -624,11 +632,14 @@ model Expense {
   amount         BigInt
   date           DateTime
   description    String?
+  addedById      String?
+  addedBy        User?           @relation("ExpenseAddedBy", fields: [addedById], references: [id], onDelete: SetNull)
   isActive       Boolean         @default(true)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
   @@index([userId])
+  @@index([addedById])
   @@index([userId, date])
 }
 
@@ -668,21 +679,25 @@ model LendingRepayment {
 }
 
 model MutualFund {
-  id             String       @id @default(cuid())
-  userId         String
-  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  familyMemberId String
-  familyMember   FamilyMember @relation(fields: [familyMemberId], references: [id])
-  fundName       String
-  amcName        String
-  schemeType     MFSchemeType
-  folioLast4     String?
-  sipAmount      BigInt?
-  sipDate        Int?
-  sipStartDate   DateTime?
-  isActive       Boolean      @default(true)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  id               String           @id @default(cuid())
+  userId           String
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyMemberId   String
+  familyMember     FamilyMember     @relation(fields: [familyMemberId], references: [id])
+  fundName         String
+  amcName          String
+  schemeType       MFSchemeType
+  folioLast4       String?
+  sipAmount        BigInt?
+  sipDate          Int?
+  sipStartDate     DateTime?
+  schemeCode       String? // AMFI code, links the fund to its published price
+  currentNav       Float?
+  navDate          DateTime?
+  recurringEntries RecurringEntry[]
+  isActive         Boolean          @default(true)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
   transactions MFTransaction[]
 
@@ -1170,4 +1185,65 @@ model Subscription {
 
   @@index([userId])
   @@index([userId, nextDueDate])
+}
+
+enum HouseholdRole {
+  editor
+  viewer
+}
+
+/// Gives a user access to another user's finances. A user can join one household.
+model HouseholdMember {
+  userId    String        @id
+  user      User          @relation("HouseholdMember", fields: [userId], references: [id], onDelete: Cascade)
+  ownerId   String
+  owner     User          @relation("HouseholdOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  role      HouseholdRole
+  createdAt DateTime      @default(now())
+
+  @@index([ownerId])
+}
+
+model HouseholdInvite {
+  id        String        @id @default(cuid())
+  ownerId   String
+  owner     User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  email     String
+  role      HouseholdRole
+  tokenHash String        @unique
+  expiresAt DateTime
+  createdAt DateTime      @default(now())
+
+  @@unique([ownerId, email])
+}
+
+enum RecurringKind {
+  expense
+  income
+  sip
+}
+
+/// A template that creates an expense, income or SIP entry each time it falls due.
+model RecurringEntry {
+  id              String           @id @default(cuid())
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyMemberId  String
+  familyMember    FamilyMember     @relation(fields: [familyMemberId], references: [id], onDelete: Cascade)
+  kind            RecurringKind
+  expenseCategory ExpenseCategory?
+  incomeSource    IncomeSource?
+  fundId          String?
+  fund            MutualFund?      @relation(fields: [fundId], references: [id], onDelete: Cascade)
+  amount          BigInt
+  description     String?
+  everyMonths     Int              @default(1)
+  dayOfMonth      Int // anchor, so the 31st survives short months
+  nextDate        DateTime
+  endDate         DateTime?
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([userId, nextDate])
 }

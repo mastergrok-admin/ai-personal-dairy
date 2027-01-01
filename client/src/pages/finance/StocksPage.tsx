@@ -9,6 +9,7 @@ import type {
   StockPortfolioSummary,
   StockTransactionType,
 } from "@diary/shared";
+import { UpdatePricesButton } from "@/components/features/investments/UpdatePricesButton";
 import { Modal } from "@/components/ui/modal";
 import {
   EmptyState, Field, FormActions, PageHeader, PageSkeleton, RowActions, StatCard,
@@ -149,7 +150,8 @@ export default function StocksPage() {
 
   return (
     <div className={pageCls}>
-      <PageHeader title="Stocks" description="Holdings at average cost. Update prices yourself; they are not live.">
+      <PageHeader title="Stocks" description="Holdings at average cost. NSE closing prices update daily.">
+        {holdings.length > 0 && <UpdatePricesButton onUpdated={reload} />}
         {!noMembers && <ShimmerButton onClick={() => openHolding(null)}>Add stock</ShimmerButton>}
       </PageHeader>
 

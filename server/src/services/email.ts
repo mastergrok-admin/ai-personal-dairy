@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { env } from "../config/env.js";
-import { welcomeEmailHtml, verificationEmailHtml, inviteEmailHtml, passwordResetEmailHtml, reminderEmailHtml } from "../templates/email.js";
+import { welcomeEmailHtml, verificationEmailHtml, householdInviteEmailHtml, inviteEmailHtml, monthlyReportEmailHtml, passwordResetEmailHtml, reminderEmailHtml } from "../templates/email.js";
 
 function createTransport() {
   if (!env.SMTP_HOST) {
@@ -23,7 +23,12 @@ const transport = createTransport();
 export const emailConfigured = transport !== null;
 
 /** Resolves to false when the email could not be handed to the mail server. */
-async function sendMail(to: string, subject: string, html: string): Promise<boolean> {
+async function sendMail(
+  to: string,
+  subject: string,
+  html: string,
+  attachments?: Array<{ filename: string; content: Buffer }>,
+): Promise<boolean> {
   if (!transport) {
     console.log(`[Email] (no SMTP configured) To: ${to} | Subject: ${subject}`);
     return false;
@@ -35,6 +40,7 @@ async function sendMail(to: string, subject: string, html: string): Promise<bool
       to,
       subject,
       html,
+      attachments,
     });
     return true;
   } catch (error) {
@@ -61,6 +67,28 @@ export async function sendPasswordResetEmail(
 ): Promise<void> {
   const resetUrl = `${env.CLIENT_URL}/auth/reset-password?token=${token}`;
   await sendMail(user.email, "Reset your FinDiary password", passwordResetEmailHtml(user.name, resetUrl));
+}
+
+export async function sendHouseholdInviteEmail(
+  ownerName: string,
+  email: string,
+  link: string,
+  role: "editor" | "viewer",
+): Promise<void> {
+  const subject = `${ownerName.replace(/\s+/g, " ")} shared their finances with you`;
+  await sendMail(email, subject, householdInviteEmailHtml(ownerName, link, role));
+}
+
+export async function sendMonthlyReportEmail(
+  user: { name: string; email: string },
+  monthName: string,
+  highlights: string[],
+  pdf: Buffer,
+): Promise<boolean> {
+  const html = monthlyReportEmailHtml(user.name, monthName, highlights, `${env.CLIENT_URL}/report`);
+  return sendMail(user.email, `Your ${monthName} money report`, html, [
+    { filename: `FinDiary ${monthName}.pdf`, content: pdf },
+  ]);
 }
 
 export async function sendInviteEmail(

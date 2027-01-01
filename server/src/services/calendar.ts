@@ -1,10 +1,44 @@
 import type { CalendarEvent, CalendarEventType, CalendarMonthResponse } from "@diary/shared";
 import { prisma } from "../models/prisma.js";
-import { dayInMonth, occurrenceInMonth } from "../utils/dates.js";
+import { dayInMonth, daysBetween, occurrenceInMonth } from "../utils/dates.js";
 import { isEmiScheduled } from "./dashboard.js";
 import { CYCLE_MONTHS } from "./subscriptions.js";
 
 const REMINDER_STEP = { monthly: 1, quarterly: 3, yearly: 12 } as const;
+
+export interface UpcomingEvent extends CalendarEvent {
+  daysLeft: number;
+}
+
+/** Events from `from` through `days` later, without bills already paid this month. */
+export async function getUpcomingEvents(userId: string, from: Date, days: number): Promise<UpcomingEvent[]> {
+  const year = from.getUTCFullYear();
+  const month = from.getUTCMonth() + 1;
+  const last = new Date(Date.UTC(year, month - 1, from.getUTCDate() + days));
+  const monthCount = (last.getUTCFullYear() - year) * 12 + last.getUTCMonth() + 1 - month + 1;
+  const months = await Promise.all(
+    Array.from({ length: monthCount }, (_, i) => {
+      const start = new Date(Date.UTC(year, month - 1 + i, 1));
+      return getCalendarMonth(userId, start.getUTCMonth() + 1, start.getUTCFullYear());
+    }),
+  );
+  const paidLoans = await prisma.loan.findMany({
+    where: { userId, lastEmiPaidOn: { gte: new Date(Date.UTC(year, month - 1, 1)) } },
+    select: { id: true },
+  });
+  const paid = new Set(paidLoans.map((l) => `loan_emi-${l.id}`));
+
+  return months
+    .flatMap((m) => m.events)
+    .map((e) => ({ ...e, daysLeft: daysBetween(from, new Date(e.date)) }))
+    .filter((e) => {
+      if (e.daysLeft < 0 || e.daysLeft > days) return false;
+      const thisMonth = Number(e.date.slice(5, 7)) === month;
+      if (thisMonth && paid.has(e.id)) return false;
+      // A card with nothing owing this month has no bill to pay
+      return !(thisMonth && e.type === "credit_card" && e.amount === null);
+    });
+}
 
 /** Every dated money event and deadline in a month, gathered from all modules. */
 export async function getCalendarMonth(

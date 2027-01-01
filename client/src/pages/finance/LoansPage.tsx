@@ -11,6 +11,7 @@ import type {
 import { Modal } from "@/components/ui/modal";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoanPlanner } from "@/components/features/loans/LoanPlanner";
 import { cn } from "@/lib/utils";
 
 const LOAN_TYPE_LABELS: Record<LoanType, string> = {
@@ -97,6 +98,7 @@ function LoansPage() {
   const [loans, setLoans] = useState<LoanResponse[]>([]);
   const [familyMembers, setFamilyMembers] = useState<FamilyMemberResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [planning, setPlanning] = useState<LoanResponse | null>(null);
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [addForm, setAddForm] = useState<AddFormState>(defaultAddForm);
@@ -308,6 +310,8 @@ function LoansPage() {
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Loans</h1>
         <ShimmerButton onClick={() => setShowAddForm(true)}>+ Add Loan</ShimmerButton>
       </div>
+
+      <LoanPlanner loan={planning} onClose={() => setPlanning(null)} />
 
       {/* Add Modal */}
       <Modal
@@ -628,7 +632,13 @@ function LoansPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 sm:flex-shrink-0">
+                    <button
+                      onClick={() => setPlanning(loan)}
+                      className="text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                    >
+                      Pay off sooner
+                    </button>
                     <button
                       onClick={() => toggleEmiPaid(loan)}
                       aria-pressed={isEmiPaidThisMonth(loan)}

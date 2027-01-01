@@ -2,6 +2,11 @@ import type { ExpenseMonthTotal, ExpenseSummaryResponse } from "@diary/shared";
 import { prisma } from "../models/prisma.js";
 import { assertFamilyMember } from "../utils/ownership.js";
 
+const expenseInclude = {
+  familyMember: { select: { name: true, relationship: true } },
+  addedBy: { select: { id: true, name: true } },
+} as const;
+
 /** First instant of a month. `month` is 1-12 and may overflow into other years. */
 function monthStart(year: number, month: number): Date {
   return new Date(Date.UTC(year, month - 1, 1));
@@ -22,7 +27,7 @@ export async function listExpenses(
       ...(start && end && { date: { gte: start, lt: end } }),
       ...(category && { category: category as any }),
     },
-    include: { familyMember: { select: { name: true, relationship: true } } },
+    include: expenseInclude,
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
   });
 }
@@ -91,7 +96,8 @@ export async function createExpense(
     amount: number;       // rupees
     date: string;
     description?: string;
-  }
+  },
+  addedById = userId,
 ) {
   await assertFamilyMember(userId, data.familyMemberId);
   return prisma.expense.create({
@@ -102,8 +108,9 @@ export async function createExpense(
       amount: BigInt(Math.round(data.amount * 100)),
       date: new Date(data.date),
       description: data.description ?? null,
+      addedById,
     },
-    include: { familyMember: { select: { name: true, relationship: true } } },
+    include: expenseInclude,
   });
 }
 
@@ -120,7 +127,7 @@ export async function updateExpense(
       ...(data.date && { date: new Date(data.date) }),
       ...(data.description !== undefined && { description: data.description }),
     },
-    include: { familyMember: { select: { name: true, relationship: true } } },
+    include: expenseInclude,
   });
 }
 

@@ -162,6 +162,7 @@ export interface ExpenseResponse {
   amount: string          // paise
   date: string
   description: string | null
+  addedBy?: { id: string; name: string } | null
   createdAt: string
   updatedAt: string
 }
@@ -294,8 +295,12 @@ export interface MutualFundResponse {
   createdAt: string
   updatedAt: string
   transactions: MFTransactionResponse[]
+  schemeCode: string | null
+  currentNav: number | null   // rupees per unit
+  navDate: string | null
   // computed
   totalUnits: number
+  currentValue: number        // paise; what was invested when there is no price yet
   investedPaise: number
   avgBuyPrice: number        // paise per unit
 }
@@ -1067,4 +1072,88 @@ export const CALENDAR_EVENT_LABELS: Record<CalendarEventType, string> = {
   vehicle: 'Vehicle',
   document: 'Document',
   lending: 'Lending',
+}
+
+// ── Shared family access ───────────────────────────────────────────────────
+
+export type HouseholdRole = 'owner' | 'editor' | 'viewer'
+
+export interface HouseholdPerson {
+  userId: string
+  name: string
+  email: string
+  role: HouseholdRole
+}
+
+export interface HouseholdResponse {
+  /** Your own role */
+  role: HouseholdRole
+  people: HouseholdPerson[]   // owner first
+  invites: Array<{ id: string; email: string; role: Exclude<HouseholdRole, 'owner'>; expiresAt: string }>
+}
+
+// ── Repeating entries ──────────────────────────────────────────────────────
+
+export type RecurringKind = 'expense' | 'income' | 'sip'
+
+export interface RecurringEntryResponse {
+  id: string
+  familyMemberId: string
+  familyMember?: { name: string; relationship: Relationship }
+  kind: RecurringKind
+  expenseCategory: ExpenseCategory | null
+  incomeSource: IncomeSource | null
+  fundId: string | null
+  fund?: { fundName: string } | null
+  amount: number          // paise
+  description: string | null
+  everyMonths: number
+  nextDate: string
+  endDate: string | null
+  isActive: boolean       // false when paused
+}
+
+// ── Budget alerts ──────────────────────────────────────────────────────────
+
+export interface BudgetAlert {
+  category: ExpenseCategory
+  label: string
+  budgeted: number        // paise
+  actual: number          // paise
+  percent: number
+  level: 'near' | 'over'
+  daysLeft: number        // after today, in this month
+}
+
+// ── Market prices ──────────────────────────────────────────────────────────
+
+export interface SchemeOption {
+  code: string            // AMFI scheme code
+  name: string
+  nav: number             // rupees per unit
+  date: string
+}
+
+export interface PriceUpdateResponse {
+  funds: number           // how many were updated
+  stocks: number
+  /** Holdings that could not be priced, with the reason */
+  missing: string[]
+  failed: Array<'funds' | 'stocks'>   // sources that could not be reached
+}
+
+// ── Monthly report ─────────────────────────────────────────────────────────
+
+export interface MonthlyReport {
+  month: number
+  year: number
+  income: number          // paise, as are all amounts here
+  expenses: number
+  saved: number
+  savingsRate: number     // percent; 0 without income
+  previous: { income: number; expenses: number; saved: number }
+  highlights: string[]
+  categories: Array<{ category: ExpenseCategory; label: string; amount: number; change: number; budget: number | null }>
+  largest: Array<{ date: string; label: string; description: string | null; amount: number }>
+  netWorth: number        // today, not at the end of the month
 }

@@ -1,0 +1,76 @@
+name: Copy database
+
+# Copies production data from the old database (Render) to a new, empty one (Supabase).
+# The old database is only read, and the app keeps using it until DATABASE_URL is changed.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Copies everything into the new database. Stop using the app first. Type: COPY"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copy-database
+
+jobs:
+  copy:
+    name: Copy to the new database
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Check the request
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          SOURCE: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          TARGET: ${{ secrets.NEW_DATABASE_URL }}
+        run: |
+          fail() { echo "::error::$1 Nothing was changed."; exit 1; }
+          [ "$CONFIRM" = "COPY" ] || fail "The confirmation text did not match."
+          [ -n "$SOURCE" ] || fail "The PRODUCTION_DATABASE_URL secret is not set."
+          [ -n "$TARGET" ] || fail "The NEW_DATABASE_URL secret is not set."
+          # Logs of a public repository are public
+          for url in "$SOURCE" "$TARGET"; do
+            host="${url##*@}"; host="${host%%[:/]*}"
+            echo "::add-mask::$host"
+          done
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      # The tools must be at least as new as either server
+      - name: Install PostgreSQL tools
+        run: |
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-18
+          echo "/usr/lib/postgresql/18/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Never drops anything: Prisma stops if a change would lose data
+      - name: Create the tables in the new database
+        env:
+          DATABASE_URL: ${{ secrets.NEW_DATABASE_URL }}
+        run: pnpm --filter @diary/server exec prisma db push --skip-generate
+
+      - name: Copy the data
+        env:
+          SOURCE_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          TARGET_DATABASE_URL: ${{ secrets.NEW_DATABASE_URL }}
+        shell: bash # with pipefail, so a failed copy fails the job
+        run: tools/copy-database.sh | tee -a "$GITHUB_STEP_SUMMARY"

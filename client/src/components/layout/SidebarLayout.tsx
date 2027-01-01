@@ -11,6 +11,7 @@ import { AppLockOffer } from "@/components/features/auth/AppLockOffer";
 import { VerificationBanner } from "@/components/features/auth/VerificationBanner";
 import { CommandPalette } from "@/components/ui/command-palette";
 import { Skeleton } from "@/components/ui/skeleton";
+import { onNotificationTap, syncNotifications } from "@/lib/notifications";
 import { TAB_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +33,7 @@ function SidebarLayout() {
     return localStorage.getItem("sidebarCollapsed") === "true";
   });
   const [cmdOpen, setCmdOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, household } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const showVerificationBanner = user && !user.emailVerified;
 
@@ -40,6 +41,11 @@ function SidebarLayout() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
+
+  useEffect(() => {
+    syncNotifications().catch((error) => console.error("Could not update notifications:", error));
+  }, [dataVersion]);
+  useEffect(() => onNotificationTap(navigate), [navigate]);
 
   function goBack() {
     // "default" means this screen was opened directly, so there is nothing to go back to
@@ -143,6 +149,12 @@ function SidebarLayout() {
           </div>
         </header>
 
+        {household && (
+          <p className="border-b border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-950 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-100 lg:px-6">
+            {household.ownerName}&apos;s finances{household.role === "viewer" && ", view only"}
+          </p>
+        )}
+
         {/* Page content */}
         <main className="p-4 pb-[calc(var(--tab-bar)+var(--safe-bottom)+1.5rem)] lg:p-6">
           {showVerificationBanner && (
@@ -159,7 +171,7 @@ function SidebarLayout() {
         </main>
       </div>
 
-      <TabBar onAdd={() => setAddOpen(true)} />
+      <TabBar canAdd={household?.role !== "viewer"} onAdd={() => setAddOpen(true)} />
       <AddExpenseSheet
         open={addOpen}
         onClose={() => setAddOpen(false)}

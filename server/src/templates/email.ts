@@ -106,3 +106,26 @@ export function passwordResetEmailHtml(name: string, resetUrl: string): string {
     <p style="margin: 0; font-size: 12px; color: #9ca3af;">This link works once and expires in 1 hour. If you didn't ask for it, ignore this email and your password stays the same.</p>
   `);
 }
+
+export function householdInviteEmailHtml(ownerName: string, link: string, role: "editor" | "viewer"): string {
+  const access = role === "editor" ? "see and update" : "see";
+  return layout(`
+    <h2 style="margin: 0 0 16px; font-size: 18px; color: #111827;">Join ${escapeHtml(ownerName)} on FinDiary</h2>
+    <p style="margin: 0 0 8px; font-size: 14px; color: #4b5563; line-height: 1.5;">${escapeHtml(ownerName)} has invited you to ${access} the family's finances. Use this email address to sign in or sign up.</p>
+    ${button("Accept invitation", link)}
+    <p style="margin: 0; font-size: 12px; color: #9ca3af;">This invitation expires in 7 days.</p>
+  `);
+}
+
+export function monthlyReportEmailHtml(name: string, monthName: string, highlights: string[], reportUrl: string): string {
+  const lines = highlights
+    .map((h) => `<p style="margin: 0 0 8px; font-size: 14px; color: #111827; line-height: 1.5;">${escapeHtml(h)}</p>`)
+    .join("");
+  return layout(`
+    <h2 style="margin: 0 0 16px; font-size: 18px; color: #111827;">Your ${escapeHtml(monthName)} report</h2>
+    <p style="margin: 0 0 12px; font-size: 14px; color: #4b5563; line-height: 1.5;">Hi ${escapeHtml(name)}, the full report is attached.</p>
+    ${lines}
+    ${button("Open report", reportUrl)}
+    <p style="margin: 0; font-size: 12px; color: #9ca3af;">You can turn these emails off on the Report page.</p>
+  `);
+}

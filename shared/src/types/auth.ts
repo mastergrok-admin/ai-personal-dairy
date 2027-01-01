@@ -31,6 +31,8 @@ export interface AuthResponse {
   user: AuthUser;
   roles: AuthRole[];
   permissions: string[];
+  /** Set when this user works on someone else's finances */
+  household: { role: "editor" | "viewer"; ownerName: string } | null;
 }
 
 export interface LoginRequest {

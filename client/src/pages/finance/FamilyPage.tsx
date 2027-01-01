@@ -5,6 +5,7 @@ import { api } from "@/services/api";
 import { Modal } from "@/components/ui/modal";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SharedAccess } from "@/components/features/household/SharedAccess";
 import { cn } from "@/lib/utils";
 
 const RELATIONSHIPS: Relationship[] = ["spouse", "parent", "child", "sibling", "other"];
@@ -148,6 +149,8 @@ function FamilyPage() {
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Family</h1>
         <ShimmerButton onClick={openAdd}>+ Add Member</ShimmerButton>
       </div>
+
+      <SharedAccess />
 
       {/* Add / Edit Modal */}
       <Modal

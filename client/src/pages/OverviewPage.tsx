@@ -4,6 +4,7 @@ import { api } from "@/services/api";
 import { formatINR } from "@/utils/format";
 import type { ApiResponse, DashboardOverview } from "@diary/shared";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
+import { BudgetAlerts } from "@/components/features/budget/BudgetAlerts";
 import { AssetAllocation } from "@/components/features/dashboard/AssetAllocation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -260,6 +261,8 @@ function OverviewPage() {
           Add expense
         </Link>
       </div>
+
+      <BudgetAlerts />
 
       <NetWorthCard netWorth={data.netWorth} />
 

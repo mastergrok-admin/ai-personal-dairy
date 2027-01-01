@@ -33,7 +33,7 @@ function annualPremium(amount: bigint, frequency: string): bigint {
   }
 }
 
-// ── Tax slab computation (FY 2025-26 slabs) ────────────────────────────────
+// ── Tax slab computation ────────────────────────────────
 // Amounts in rupees (not paise). Returns tax in rupees including 4% cess.
 
 export function computeTaxOldRegime(taxableIncomeRupees: number): number {
@@ -48,20 +48,55 @@ export function computeTaxOldRegime(taxableIncomeRupees: number): number {
   return Math.round(tax * 1.04); // 4% cess
 }
 
-export function computeTaxNewRegime(taxableIncomeRupees: number): number {
-  if (taxableIncomeRupees <= 700000) return 0; // Rebate 87A
+interface NewRegimeRules {
+  /** Upper limit of each band and its rate; income above the last limit is taxed at 30% */
+  bands: Array<[upTo: number, rate: number]>;
+  rebateUpTo: number;
+  standardDeduction: number;
+}
+
+const TOP_RATE = 0.3;
+
+/** New-regime rules by the year a fiscal year starts in. Later years use the latest entry. */
+const NEW_REGIME: Record<number, NewRegimeRules> = {
+  2023: {
+    bands: [[300000, 0], [600000, 0.05], [900000, 0.1], [1200000, 0.15], [1500000, 0.2]],
+    rebateUpTo: 700000,
+    standardDeduction: 50000,
+  },
+  2024: {
+    bands: [[300000, 0], [700000, 0.05], [1000000, 0.1], [1200000, 0.15], [1500000, 0.2]],
+    rebateUpTo: 700000,
+    standardDeduction: 75000,
+  },
+  // Unchanged for FY 2026-27
+  2025: {
+    bands: [[400000, 0], [800000, 0.05], [1200000, 0.1], [1600000, 0.15], [2000000, 0.2], [2400000, 0.25]],
+    rebateUpTo: 1200000,
+    standardDeduction: 75000,
+  },
+};
+
+function newRegimeRules(fiscalYear: string): NewRegimeRules {
+  const years = Object.keys(NEW_REGIME).map(Number).sort((a, b) => a - b);
+  const startYear = Number(fiscalYear.split("-")[0]);
+  const applicable = years.filter((y) => y <= startYear).pop() ?? years[0];
+  return NEW_REGIME[applicable];
+}
+
+/** Excludes the surcharge on income above ₹50 lakh. */
+export function computeTaxNewRegime(taxableIncomeRupees: number, fiscalYear: string): number {
+  const { bands, rebateUpTo } = newRegimeRules(fiscalYear);
+  if (taxableIncomeRupees <= rebateUpTo) return 0; // Rebate 87A
   let tax = 0;
-  if (taxableIncomeRupees > 300000)
-    tax += Math.min(taxableIncomeRupees - 300000, 400000) * 0.05;
-  if (taxableIncomeRupees > 700000)
-    tax += Math.min(taxableIncomeRupees - 700000, 300000) * 0.1;
-  if (taxableIncomeRupees > 1000000)
-    tax += Math.min(taxableIncomeRupees - 1000000, 200000) * 0.15;
-  if (taxableIncomeRupees > 1200000)
-    tax += Math.min(taxableIncomeRupees - 1200000, 300000) * 0.2;
-  if (taxableIncomeRupees > 1500000)
-    tax += (taxableIncomeRupees - 1500000) * 0.3;
-  return Math.round(tax * 1.04);
+  let from = 0;
+  for (const [upTo, rate] of [...bands, [Infinity, TOP_RATE]]) {
+    if (taxableIncomeRupees > from) tax += (Math.min(taxableIncomeRupees, upTo) - from) * rate;
+    from = upTo;
+  }
+  // Marginal relief: just above the limit, never pay more tax than the income above it
+  tax = Math.min(tax, taxableIncomeRupees - rebateUpTo);
+  return Math.round(tax * 1.04); // 4% cess
 }
 
 // ── Main tax summary aggregation ──────────────────────────────────────────
@@ -191,7 +226,7 @@ export async function getTaxSummary(userId: string, fiscalYear: string) {
 
   // ── 4. Taxable income (amounts in paise; convert to rupees for slabs) ─
   const STD_DEDUCTION_OLD_PAISE = 5000000;  // ₹50,000 in paise
-  const STD_DEDUCTION_NEW_PAISE = 7500000;  // ₹75,000 in paise
+  const STD_DEDUCTION_NEW_PAISE = newRegimeRules(fiscalYear).standardDeduction * 100;
 
   const taxableOld = Math.max(
     0,
@@ -203,7 +238,7 @@ export async function getTaxSummary(userId: string, fiscalYear: string) {
   );
 
   const taxOld = computeTaxOldRegime(taxableOld / 100);  // convert paise → rupees
-  const taxNew = computeTaxNewRegime(taxableNew / 100);
+  const taxNew = computeTaxNewRegime(taxableNew / 100, fiscalYear);
 
   // ── 5. Advance tax ────────────────────────────────────────────────────
   // Use preferred regime's liability

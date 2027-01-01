@@ -24,6 +24,10 @@ An AI-powered personal diary application built as a fullstack TypeScript monorep
 - Investments (mutual funds, PPF, EPF, NPS, gold, property) and stocks with average-cost P&L
 - Tax planner, GST tracker and insurance
 - Optional daily email reminders before cards, EMIs, premiums and bills are due
+- Shared family access with edit or view-only roles
+- Repeating entries, budget alerts, monthly report (PDF or email), loan planner and "Can I afford it?"
+- Expenses from a photographed bill or pasted bank message, read on your device
+- Daily mutual fund and share prices, and an Excel tax file for your CA
 - Financial calendar combining every due date, plus goals, vehicles, documents and reminders
 - Local authentication (email/password registration & login)
 - OAuth login (Google, Microsoft/Outlook)

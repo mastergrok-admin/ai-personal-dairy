@@ -1,6 +1,7 @@
 import type { Loan } from "@prisma/client";
 import { prisma } from "../models/prisma.js";
 import { dayInMonth, daysBetween, startOfDay } from "../utils/dates.js";
+import { listFunds } from "./mutualFunds.js";
 import { listStocks } from "./stocks.js";
 
 const STALE_BALANCE_DAYS = 30;
@@ -187,7 +188,7 @@ export async function getNetWorth(userId: string) {
     prisma.expense.findMany({
       where: { userId, isActive: true, date: { gte: monthStart, lte: monthEnd } },
     }),
-    prisma.mutualFund.findMany({ where: { userId, isActive: true }, include: { transactions: true } }),
+    listFunds(userId),
     prisma.pPFAccount.findMany({ where: { userId, isActive: true } }),
     prisma.ePFAccount.findMany({ where: { userId, isActive: true } }),
     prisma.nPSAccount.findMany({ where: { userId, isActive: true } }),
@@ -204,14 +205,7 @@ export async function getNetWorth(userId: string) {
     return s + Number(a.balance) + fdTotal;
   }, 0);
 
-  // MF logic (simplistic invested value as current for now)
-  const mfValue = mfs.reduce((total, f) => {
-    const buyTypes = ["sip", "lumpsum", "bonus"];
-    const sellTypes = ["redemption", "switch_out"];
-    const buyPaise = f.transactions.filter(t => buyTypes.includes(t.type)).reduce((s, t) => s + Number(t.amount), 0);
-    const sellPaise = f.transactions.filter(t => sellTypes.includes(t.type)).reduce((s, t) => s + Number(t.amount), 0);
-    return total + Math.max(0, buyPaise - sellPaise);
-  }, 0);
+  const mfValue = mfs.reduce((total, f) => total + f.currentValue, 0);
 
   const ppfValue = ppf.reduce((s, a) => s + Number(a.currentBalance), 0);
   const epfValue = epf.reduce((s, a) => s + Number(a.currentBalance), 0);

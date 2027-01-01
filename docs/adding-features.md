@@ -282,6 +282,12 @@ The Android app bundles a copy of the client, so client changes reach it only in
 - Use `isNativeApp` from `@/lib/platform` for anything that should differ in the app. For example, OAuth buttons are hidden there.
 - Call the API through the helpers above. Native networking handles the session cookies, so no extra auth code is needed.
 
+### New finance routes
+
+Add the router to `financeRoutes` in `server/src/app.ts`, not with a separate `app.use`. That is what gives household members the owner's records and enforces view-only access. Use `(req as HouseholdRequest).actorId` only for settings that belong to the person signed in.
+
+For files the server makes, use `saveFile()` from `@/lib/files`: it downloads in a browser and opens the share sheet in the app.
+
 ### Server helpers
 
 - `utils/dates.ts`: use these for anything date-based. Dates are stored as UTC midnight.

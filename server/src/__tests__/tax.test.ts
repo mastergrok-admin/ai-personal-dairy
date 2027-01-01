@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import app from "../app.js";
 import { prisma } from "../models/prisma.js";
+import { computeTaxNewRegime } from "../services/tax.js";
 
 const EMAIL = "tax-test@diary.app";
 const PASSWORD = "Test1234!";
@@ -91,5 +92,23 @@ describe("Tax API", () => {
       .get("/api/tax/deductions?fiscalYear=2025-26")
       .set("Cookie", cookies);
     expect(list.body.data.find((d: any) => d.id === deductionId)).toBeUndefined();
+  });
+});
+
+describe("New regime tax", () => {
+  it.each([
+    // FY 2025-26 onwards
+    ["2026-27", 1200000, 0],
+    ["2026-27", 1210000, 10400], // marginal relief: ₹10,000 over the limit, plus cess
+    ["2026-27", 1275000, 74100], // the slabs now cost less than the relief
+    ["2025-26", 2400000, 312000],
+    ["2030-31", 3000000, 499200],
+    // Earlier years keep their own slabs
+    ["2024-25", 700000, 0],
+    ["2024-25", 710000, 10400],
+    ["2024-25", 1500000, 145600],
+    ["2023-24", 1500000, 156000],
+  ])("FY %s on ₹%i is ₹%i", (fiscalYear, income, tax) => {
+    expect(computeTaxNewRegime(income, fiscalYear)).toBe(tax);
   });
 });

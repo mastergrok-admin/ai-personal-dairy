@@ -11,6 +11,13 @@ export function authenticate(
   res: Response,
   next: NextFunction,
 ): void {
+  // Finance routes authenticate before `useHousehold` switches userId to the
+  // household owner. Their routers call this again, which must not undo that.
+  if ((req as Partial<AuthenticatedRequest>).userId) {
+    next();
+    return;
+  }
+
   const token = req.cookies?.access_token;
 
   if (!token) {

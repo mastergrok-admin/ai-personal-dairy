@@ -17,6 +17,7 @@ const createFundSchema = z.object({
   sipAmount: z.number().min(0).optional(),
   sipDate: z.number().int().min(1).max(28).optional(),
   sipStartDate: z.string().datetime().optional(),
+  schemeCode: z.string().regex(/^\d+$/).optional(),
 });
 
 const updateFundSchema = z.object({
@@ -26,6 +27,7 @@ const updateFundSchema = z.object({
   sipAmount: z.number().min(0).nullable().optional(),
   sipDate: z.number().int().min(1).max(28).nullable().optional(),
   sipStartDate: z.string().datetime().nullable().optional(),
+  schemeCode: z.string().regex(/^\d+$/).nullable().optional(),
 });
 
 const createTxSchema = z.object({

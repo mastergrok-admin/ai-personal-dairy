@@ -95,6 +95,51 @@ This creates the schema and seeds default roles and permissions. With `NODE_ENV=
 3. In the GitHub repo, open Settings > Secrets and variables > Actions and add `REMINDER_API_URL` (your server URL plus `/api`) and `CRON_SECRET` (the same value).
 4. Run the **Reminder emails** workflow once from the Actions tab to test it. After that it runs daily at about 07:47 India time. GitHub pauses scheduled workflows in public repos after 60 days without activity.
 
+### Move the Database to Supabase
+
+Render's free database stops working 30 days after it is created, and is deleted 14 days later.
+
+**1. Create the Supabase project**
+
+1. At [supabase.com](https://supabase.com), create a project. Choose the **West US (Oregon)** region: the server is there, and distance makes every page slower.
+2. Choose a database password of letters and numbers only, so it can go in a URL as it is.
+3. Turn the **Data API** off, during setup or later in the project's API settings. FinDiary doesn't use it. Each deploy also turns on row level security for every table as a second safeguard.
+4. Press **Connect** and copy the **Session pooler** string (port 5432). Replace `[YOUR-PASSWORD]`. Don't use the direct connection, which needs IPv6, or the transaction pooler (port 6543).
+
+**2. Choose one**
+
+*Start fresh* (no data to keep): go to step 3. The deploy creates the tables, roles and admin. Set `ADMIN_SEED_PASSWORD` on Render first, and `ADMIN_SEED_EMAIL` if you want.
+
+*Keep your data:*
+
+1. Under **Settings > Secrets and variables > Actions**, add `PRODUCTION_DATABASE_URL` (Render's **External Database URL**) and `NEW_DATABASE_URL` (the Supabase string).
+2. Ask everyone to stop using the app.
+3. Run **Actions > Copy database** and type `COPY`. It only reads the old database, and checks every table afterward.
+4. Go straight to step 3. Anything entered before you switch stays behind.
+
+**3. Switch over**
+
+1. On Render, open the server's **Environment**, set `DATABASE_URL` to the Supabase string, and save. Render redeploys.
+2. Open `/api/health/db` on the website's address. It should say `ok`. Then sign in and check your figures.
+3. Delete both database secrets from GitHub.
+4. Keep the Render database for a few days. To go back, restore its **Internal Database URL**. Then delete it.
+
+**Afterward:** Supabase pauses free projects after about a week without use; the **Keep database awake** workflow prevents that. GitHub stops scheduled workflows after 60 days without a commit, and emails you first. The free plan has no automatic backups, so export one regularly:
+
+```bash
+pg_dump "SUPABASE_SESSION_POOLER_STRING" --schema=public --no-owner --format=custom --file=findiary.dump
+```
+
+Keep backups private. Never commit one or attach it to this public repository.
+
+### Features That Need Settings
+
+| Feature | Needs |
+|---------|-------|
+| Monthly report and reminder emails | SMTP settings on Render, plus the `REMINDER_API_URL` and `CRON_SECRET` GitHub secrets |
+| Invitation emails | SMTP. Without it, the owner shares the link by hand |
+| Daily prices | Outbound access to `portal.amfiindia.com` and `nsearchives.nseindia.com` |
+
 ### Reset the Database (deletes everything)
 
 The **Reset database** workflow erases every user and all their data, then recreates the tables, roles and admin user. There is no undo.

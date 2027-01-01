@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Calculator, Plus, Trash2, AlertTriangle, CheckCircle } from "lucide-react";
+import { saveFile } from "@/lib/files";
 import { apiResult } from "@/services/api";
 import type {
   TaxSummaryResponse,
@@ -118,6 +119,7 @@ export default function TaxPlannerPage() {
           <Calculator className="h-7 w-7 text-ocean-accent" />
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Tax Planner</h1>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
         <select
           className="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
           value={fiscalYear}
@@ -127,6 +129,14 @@ export default function TaxPlannerPage() {
             <option key={fy} value={fy}>FY {fy}</option>
           ))}
         </select>
+          <button
+            type="button"
+            onClick={() => saveFile(`/tax/export?fiscalYear=${fiscalYear}`, `FinDiary tax ${fiscalYear}.xlsx`)}
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90"
+          >
+            Excel file for your CA
+          </button>
+        </div>
       </div>
 
       {/* Section 1 — 80C Tracker */}
@@ -339,7 +349,7 @@ export default function TaxPlannerPage() {
           })}
         </div>
         <p className="mt-3 text-xs text-slate-400">
-          Click a regime to set it as preferred. Includes 4% cess. Standard deduction applied automatically.
+          Click a regime to set it as preferred. Includes 4% cess and the standard deduction, but not the surcharge on income above ₹50 lakh. An estimate: check with your CA before filing.
         </p>
       </section>
 

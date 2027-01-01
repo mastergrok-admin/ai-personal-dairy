@@ -1,9 +1,26 @@
 import { prisma } from "../models/prisma.js";
-import type { MFTransactionType, MFSchemeType } from "@prisma/client";
+import type { MFTransaction, MFTransactionType, MFSchemeType } from "@prisma/client";
 import { assertFamilyMember } from "../utils/ownership.js";
 import { NotFoundError } from "../utils/errors.js";
 
 const txInclude = { orderBy: { date: "asc" as const } };
+
+/**
+ * Market value in paise. Without a price, or when no units were recorded, the
+ * amount invested is the best figure there is. Purchases still waiting for their
+ * units count at cost.
+ */
+export function fundValue(
+  fund: { currentNav: number | null; transactions: Array<Pick<MFTransaction, "type" | "units" | "amount">> },
+  totalUnits: number,
+  invested: number,
+): number {
+  if (!fund.currentNav || totalUnits <= 0) return invested;
+  const awaitingUnits = fund.transactions
+    .filter((t) => (t.type === "sip" || t.type === "lumpsum") && t.units === null)
+    .reduce((s, t) => s + Number(t.amount), 0);
+  return Math.round(totalUnits * fund.currentNav * 100) + awaitingUnits;
+}
 
 function computeStats(fund: any) {
   const buyTypes: MFTransactionType[] = ["sip", "lumpsum", "bonus"];
@@ -22,7 +39,7 @@ function computeStats(fund: any) {
   
   const avgBuyPrice = boughtUnits > 0 ? buyPaise / boughtUnits : 0;
   
-  return { ...fund, totalUnits, investedPaise, avgBuyPrice };
+  return { ...fund, totalUnits, investedPaise, avgBuyPrice, currentValue: fundValue(fund, totalUnits, investedPaise) };
 }
 
 export async function listFunds(userId: string) {
@@ -48,6 +65,7 @@ export async function createFund(
     sipAmount?: number;   // rupees
     sipDate?: number;
     sipStartDate?: string;
+    schemeCode?: string;
   }
 ) {
   await assertFamilyMember(userId, data.familyMemberId);
@@ -62,6 +80,7 @@ export async function createFund(
       sipAmount: data.sipAmount != null ? BigInt(Math.round(data.sipAmount * 100)) : null,
       sipDate: data.sipDate ?? null,
       sipStartDate: data.sipStartDate ? new Date(data.sipStartDate) : null,
+      schemeCode: data.schemeCode ?? null,
     },
     include: {
       familyMember: { select: { name: true, relationship: true } },
@@ -81,6 +100,7 @@ export async function updateFund(
     sipAmount?: number | null;
     sipDate?: number | null;
     sipStartDate?: string | null;
+    schemeCode?: string | null;
   }
 ) {
   const fund = await prisma.mutualFund.update({
@@ -91,6 +111,8 @@ export async function updateFund(
       ...(data.folioLast4 !== undefined && { folioLast4: data.folioLast4 }),
       ...(data.sipAmount !== undefined && { sipAmount: data.sipAmount != null ? BigInt(Math.round(data.sipAmount * 100)) : null }),
       ...(data.sipDate !== undefined && { sipDate: data.sipDate }),
+      // A price belongs to its scheme, so it goes when the link changes
+      ...(data.schemeCode !== undefined && { schemeCode: data.schemeCode, currentNav: null, navDate: null }),
       ...(data.sipStartDate !== undefined && { sipStartDate: data.sipStartDate ? new Date(data.sipStartDate) : null }),
     },
     include: {

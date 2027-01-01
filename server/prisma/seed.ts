@@ -51,6 +51,24 @@ function seedPassword(envVar: string, devFallback: string): string | null {
   return process.env[envVar] || (isProduction ? null : devFallback);
 }
 
+/**
+ * Supabase offers every table over a public web API unless row level security is on.
+ * This server connects as the tables' owner, which the setting doesn't restrict.
+ * Runs on each deploy, so new tables are covered too.
+ */
+async function lockTables() {
+  await prisma.$executeRaw`
+    DO $$
+    DECLARE t record;
+    BEGIN
+      FOR t IN SELECT tablename FROM pg_tables
+               WHERE schemaname = 'public' AND tableowner = current_user AND NOT rowsecurity
+      LOOP
+        EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t.tablename);
+      END LOOP;
+    END $$`;
+}
+
 async function main() {
   console.log("Seeding database...");
 
@@ -174,6 +192,8 @@ async function main() {
     create: { key: "userInvitesEnabled", value: "false" },
   });
   console.log("App settings seeded");
+
+  await lockTables();
 
   console.log("Seed complete!");
 }

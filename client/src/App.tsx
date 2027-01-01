@@ -9,11 +9,15 @@ import RegisterPage from "./pages/RegisterPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import EmailLinkPage from "./pages/EmailLinkPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import JoinPage from "./pages/JoinPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import { ProtectedRoute } from "./components/features/auth/ProtectedRoute";
 
 // Signed-in pages load on demand
 const OverviewPage = lazy(() => import("./pages/OverviewPage"));
+const AffordPage = lazy(() => import("./pages/finance/AffordPage"));
+const RecurringPage = lazy(() => import("./pages/finance/RecurringPage"));
+const ReportPage = lazy(() => import("./pages/finance/ReportPage"));
 const MorePage = lazy(() => import("./pages/MorePage"));
 const AccountPage = lazy(() => import("./pages/AccountPage"));
 const FamilyPage = lazy(() => import("./pages/finance/FamilyPage"));
@@ -53,6 +57,7 @@ function App() {
         <Route index element={<HomePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="join" element={<JoinPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="auth/reset-password" element={<ResetPasswordPage />} />
         <Route path="auth/callback" element={<AuthCallbackPage />} />
@@ -70,6 +75,9 @@ function App() {
       >
         <Route path="overview" element={<OverviewPage />} />
         <Route path="dashboard" element={<Navigate to="/overview" replace />} />
+        <Route path="afford" element={<AffordPage />} />
+        <Route path="recurring" element={<RecurringPage />} />
+        <Route path="report" element={<ReportPage />} />
         <Route path="more" element={<MorePage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="bank-accounts" element={<BankAccountsPage />} />

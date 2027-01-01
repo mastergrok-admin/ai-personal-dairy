@@ -17,6 +17,7 @@ import {
   EmptyState, Field, FormActions, PageHeader, PageSkeleton, RowActions, StatCard,
 } from "@/components/ui/page-kit";
 import { cardCls, formGridCls, inputCls, pageCls } from "@/components/ui/styles";
+import { useAuth } from "@/hooks/useAuth";
 import { useApiData } from "@/hooks/useApiData";
 import { apiResult } from "@/services/api";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ function groupByDay(expenses: ExpenseResponse[]) {
 }
 
 export default function ExpensesPage() {
+  const { user } = useAuth();
   const today = todayInput();
   const [thisYear, thisMonth, dayOfMonth] = today.split("-").map(Number);
   const [{ month, year }, setPeriod] = useState({ month: thisMonth, year: thisYear });
@@ -203,7 +205,11 @@ export default function ExpensesPage() {
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-slate-900 dark:text-white">{EXPENSE_CATEGORY_LABELS[e.category]}</p>
                         <p className="break-words text-xs text-slate-500 dark:text-slate-400">
-                          {[e.description, members.data && members.data.length > 1 && e.familyMember?.name].filter(Boolean).join(" · ")}
+                          {[
+                            e.description,
+                            members.data && members.data.length > 1 && e.familyMember?.name,
+                            e.addedBy && e.addedBy.id !== user?.id && `Added by ${e.addedBy.name}`,
+                          ].filter(Boolean).join(" · ")}
                         </p>
                       </div>
                       <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatINR(e.amount)}</span>
