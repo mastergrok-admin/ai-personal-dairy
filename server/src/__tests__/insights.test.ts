@@ -101,10 +101,10 @@ describe("Money picture", () => {
 
 describe("Market prices", () => {
   const NAV_FILE = [
-    "Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Net Asset Value;Date",
+    "Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date",
     "", "Open Ended Schemes(Equity Scheme - Flexi Cap Fund)", "PPFAS Mutual Fund",
-    "122639;INF879O01027;-;Parag Parikh Flexi Cap Fund - Direct Plan - Growth;100.0000;05-Jan-2027",
-    "100001;-;-;Closed Fund;N.A.;05-Jan-2027",
+    "122639;INF879O01027;-;Parag Parikh Flexi Cap Fund;Direct Plan;Growth;100.0000;05-Jan-2027",
+    "100001;-;-;Closed Fund;Regular Plan;-;N.A.;05-Jan-2027",
   ].join("\r\n");
   const STOCK_FILE = [
     "SYMBOL, SERIES, DATE1, PREV_CLOSE, OPEN_PRICE, HIGH_PRICE, LOW_PRICE, LAST_PRICE, CLOSE_PRICE, AVG_PRICE",
@@ -116,6 +116,9 @@ describe("Market prices", () => {
     expect([...parseNavFile(NAV_FILE).values()]).toEqual([
       { code: "122639", name: "Parag Parikh Flexi Cap Fund - Direct Plan - Growth", nav: 100, date: "2027-01-05" },
     ]);
+    const older = "Scheme Code;ISIN 1;ISIN 2;Scheme Name;Net Asset Value;Date\n1;-;-;Fund - Direct - Growth;12.5;05-Jan-2027";
+    expect(parseNavFile(older).get("1")).toMatchObject({ name: "Fund - Direct - Growth", nav: 12.5 });
+    expect(() => parseNavFile("<html>Blocked</html>")).toThrow();
     expect([...parseStockFile(STOCK_FILE)]).toEqual([["TCS", 3501.25]]);
     expect(() => parseStockFile("<html>Blocked</html>")).toThrow();
   });

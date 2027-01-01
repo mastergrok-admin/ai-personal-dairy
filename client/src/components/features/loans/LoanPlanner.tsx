@@ -48,7 +48,7 @@ export function LoanPlanner({ loan, onClose }: { loan: LoanResponse | null; onCl
               </p>
             </>
           ) : (
-            <p>With these figures the EMI doesn&apos;t cover the interest, so the loan would never end. Check the outstanding amount, rate and EMI.</p>
+            <p>With these figures the EMI is less than the interest, so the loan would never end. Check the outstanding amount, rate and EMI.</p>
           )}
         </div>
       </div>

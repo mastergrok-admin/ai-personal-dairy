@@ -29,16 +29,30 @@ async function download(url: string): Promise<string | null> {
   return res.text();
 }
 
-/** AMFI's file: `code;ISIN;ISIN;scheme name;NAV;date`, with headings in between. */
+/**
+ * AMFI's semicolon-separated file, with fund house headings in between. Columns are
+ * found by name: Plan and Option were once part of the scheme name, and could move again.
+ */
 export function parseNavFile(text: string): Map<string, SchemeOption> {
+  const rows = text.split(/\r?\n/).map((line) => line.split(";").map((cell) => cell.trim()));
+  const header = rows.find((cells) => cells[0] === "Scheme Code") ?? [];
+  const column = (name: string) => header.indexOf(name);
+  const nameColumns = ["Scheme Name", "Plan", "Option"].map(column).filter((i) => i !== -1);
+  const navColumn = column("Net Asset Value");
+  const dateColumn = column("Date");
+  if (nameColumns.length === 0 || navColumn === -1 || dateColumn === -1) {
+    throw new Error("AMFI changed its file format");
+  }
+
   const schemes = new Map<string, SchemeOption>();
-  for (const line of text.split(/\r?\n/)) {
-    const cells = line.split(";");
-    if (cells.length < 6 || !/^\d+$/.test(cells[0].trim())) continue;
-    const nav = Number(cells[4]);
-    const date = parseStatementDate(cells[5]);
+  for (const cells of rows) {
+    const code = cells[0];
+    if (cells.length !== header.length || !/^\d+$/.test(code)) continue;
+    const nav = Number(cells[navColumn]);
+    const date = parseStatementDate(cells[dateColumn]);
     if (!(nav > 0) || !date) continue; // "N.A." for schemes that have closed
-    schemes.set(cells[0].trim(), { code: cells[0].trim(), name: cells[3].trim(), nav, date });
+    const name = nameColumns.map((i) => cells[i]).filter((part) => part && part !== "-").join(" - ");
+    schemes.set(code, { code, name, nav, date });
   }
   return schemes;
 }
