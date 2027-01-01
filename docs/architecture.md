@@ -779,7 +779,7 @@ Turborepo ensures `@diary/shared` is built before the dependent packages.
 | `MICROSOFT_CLIENT_ID` | `` | Microsoft OAuth client ID (optional) |
 | `MICROSOFT_CLIENT_SECRET` | `` | Microsoft OAuth client secret (optional) |
 | `MICROSOFT_CALLBACK_URL` | `http://localhost:4000/api/auth/microsoft/callback` | Microsoft OAuth redirect URI |
-| `ADMIN_SEED_EMAIL` | `admin@diary.app` | Email of the seeded admin. Use a real inbox so "Forgot password" works |
+| `ADMIN_SEED_EMAIL` | `admin@diary.app` | Email of the seeded admin, marked as verified. Use a real inbox so "Forgot password" works |
 | `ADMIN_SEED_PASSWORD` | `Admin@123456` (development only) | Initial admin password. In production the admin is not created unless this is set |
 | `USER_SEED_PASSWORD` | `User@123456` (development only) | Password for the seeded `user@diary.app`. In production that user is not created unless this is set |
 | `SMTP_HOST` | `` | SMTP server hostname (e.g., `smtp.gmail.com`). If empty, emails log to console. |

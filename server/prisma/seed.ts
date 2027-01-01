@@ -108,7 +108,12 @@ async function main() {
   const adminEmail = process.env.ADMIN_SEED_EMAIL || "admin@diary.app";
   const password = seedPassword("ADMIN_SEED_PASSWORD", "Admin@123456");
   if (existingAdmin) {
-    console.log("Admin user already exists, skipping");
+    // Admins seeded by earlier versions were left unverified
+    await prisma.user.updateMany({
+      where: { email: adminEmail, emailVerified: false, roles: { some: { roleId: adminRole.id } } },
+      data: { emailVerified: true },
+    });
+    console.log("Admin user already exists, skipping creation");
   } else if (!password) {
     console.warn("ADMIN_SEED_PASSWORD is not set — skipping admin user creation");
   } else {
@@ -120,6 +125,7 @@ async function main() {
         name: "Admin",
         passwordHash,
         provider: "local",
+        emailVerified: true,
       },
     });
 
