@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { z } from "zod";
 import * as svc from "../services/tax.js";
+import { buildTaxWorkbook } from "../services/taxExport.js";
 import type { AuthenticatedRequest } from "../middleware/authenticate.js";
 import { getParam } from "../utils/params.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -83,4 +84,13 @@ export const updateProfile = asyncHandler(async (req: Request, res: Response) =>
       parsed.preferredRegime
     ),
   });
+});
+
+export const exportWorkbook = asyncHandler(async (req: Request, res: Response) => {
+  const fiscalYear = fiscalYearSchema.parse(req.query.fiscalYear ?? svc.currentFiscalYear());
+  const file = await buildTaxWorkbook((req as AuthenticatedRequest).userId, fiscalYear);
+  res
+    .type("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    .attachment(`findiary-tax-${fiscalYear}.xlsx`)
+    .send(file);
 });

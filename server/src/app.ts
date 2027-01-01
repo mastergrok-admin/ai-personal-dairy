@@ -17,6 +17,9 @@ import { permissionsRouter } from "./routes/permissions.js";
 import { appSettingsRouter } from "./routes/appSettings.js";
 import { invitesRouter } from "./routes/invites.js";
 import { householdRouter } from "./routes/household.js";
+import { planningRouter } from "./routes/planning.js";
+import { pricesRouter } from "./routes/prices.js";
+import { reportsRouter } from "./routes/reports.js";
 import { recurringRouter } from "./routes/recurring.js";
 import { familyMembersRouter } from "./routes/familyMembers.js";
 import { bankAccountsRouter } from "./routes/bankAccounts.js";
@@ -122,6 +125,9 @@ const financeRoutes: Record<string, Router> = {
   "/api/calendar": calendarRouter,
   "/api/statement-import": statementImportRouter,
   "/api/recurring": recurringRouter,
+  "/api/planning": planningRouter,
+  "/api/prices": pricesRouter,
+  "/api/reports": reportsRouter,
 };
 for (const [path, router] of Object.entries(financeRoutes)) {
   app.use(path, authenticate, useHousehold, router);

@@ -146,7 +146,8 @@ const TRANSFER_PATTERN =
   /credit ?card (?:payment|bill)|card payment|\bcred\b|billdesk.*card|self ?(?:transfer|trf)|own a\/?c|\bto self\b|fixed deposit|\bfd (?:booking|creation)\b|\bfd through\b|\bemi\b|mutual fund|zerodha|groww|\bsip\b|\breversal\b|\brefund\b/;
 // cspell:enable
 
-function classify(description: string) {
+/** Suggests a category from merchant names. */
+export function classify(description: string) {
   const text = description.toLowerCase().replace(/[_*]/g, " ");
   return {
     category: CATEGORY_KEYWORDS.find(([, p]) => p.test(text))?.[0] ?? ("other" as const),

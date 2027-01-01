@@ -104,6 +104,7 @@ describe("Shared Types", () => {
         },
       ],
       permissions: ["diary.read", "diary.create"],
+      household: null,
     };
     expect(auth.permissions.length).toBe(2);
     expect(auth.roles[0].name).toBe("User");

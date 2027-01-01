@@ -1,8 +1,9 @@
 import { prisma } from "../models/prisma.js";
+import { listFunds } from "./mutualFunds.js";
 
 export async function getInvestmentSummary(userId: string) {
   const [mfs, ppf, epf, nps, po, sgb, gold, properties, chit] = await Promise.all([
-    prisma.mutualFund.findMany({ where: { userId, isActive: true }, include: { transactions: true } }),
+    listFunds(userId),
     prisma.pPFAccount.findMany({ where: { userId, isActive: true } }),
     prisma.ePFAccount.findMany({ where: { userId, isActive: true } }),
     prisma.nPSAccount.findMany({ where: { userId, isActive: true } }),
@@ -13,15 +14,8 @@ export async function getInvestmentSummary(userId: string) {
     prisma.chitFund.findMany({ where: { userId, isActive: true } }),
   ]);
 
-  // MF logic
-  const buyTypes = ["sip", "lumpsum", "bonus"];
-  const sellTypes = ["redemption", "switch_out"];
-  let mfInvested = 0;
-  for (const f of mfs) {
-    const buyPaise = f.transactions.filter(t => buyTypes.includes(t.type)).reduce((s, t) => s + Number(t.amount), 0);
-    const sellPaise = f.transactions.filter(t => sellTypes.includes(t.type)).reduce((s, t) => s + Number(t.amount), 0);
-    mfInvested += Math.max(0, buyPaise - sellPaise);
-  }
+  const mfInvested = mfs.reduce((s, f) => s + f.investedPaise, 0);
+  const mfValue = mfs.reduce((s, f) => s + f.currentValue, 0);
 
   const ppfBal = ppf.reduce((s, a) => s + Number(a.currentBalance), 0);
   const epfBal = epf.reduce((s, a) => s + Number(a.currentBalance), 0);
@@ -36,10 +30,10 @@ export async function getInvestmentSummary(userId: string) {
   const chitContrib = chit.reduce((s, a) => s + Number(a.monthlyContrib) * a.durationMonths, 0); // Simplified
 
   const totalInvested = mfInvested + ppfBal + epfBal + npsCorpus + poInvested + (sgb.reduce((s,a) => s + a.units * Number(a.issuePrice), 0)) + (gold.reduce((s,a) => s + a.weightGrams * Number(a.purchasePricePerGram ?? 0), 0)) + propPurchase;
-  const totalCurrent = mfInvested + ppfBal + epfBal + npsCorpus + poMaturity + sgbValue + goldValue + propCurrent;
+  const totalCurrent = mfValue + ppfBal + epfBal + npsCorpus + poMaturity + sgbValue + goldValue + propCurrent;
 
   return {
-    mutualFunds: { invested: mfInvested, currentValue: mfInvested }, // MF currentValue needs manual input in this phase or external API
+    mutualFunds: { invested: mfInvested, currentValue: mfValue },
     ppf: { balance: ppfBal },
     epf: { balance: epfBal },
     nps: { corpus: npsCorpus },

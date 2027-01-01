@@ -1,14 +1,9 @@
-import type { CalendarEvent } from "@diary/shared";
 import type { User } from "@prisma/client";
 import { prisma } from "../models/prisma.js";
 import { daysBetween, startOfDay } from "../utils/dates.js";
 import { NotFoundError, ValidationError } from "../utils/errors.js";
-import { getCalendarMonth } from "./calendar.js";
+import { getUpcomingEvents, type UpcomingEvent } from "./calendar.js";
 import { sendReminderEmail } from "./email.js";
-
-export interface DueItem extends CalendarEvent {
-  daysLeft: number;
-}
 
 const settingsSelect = {
   email: true,
@@ -64,33 +59,10 @@ export async function getItemsToAnnounce(
   today: Date,
   daysBefore: number,
   lastRun: Date | null,
-): Promise<DueItem[]> {
-  const year = today.getUTCFullYear();
-  const month = today.getUTCMonth() + 1;
-  const last = new Date(Date.UTC(year, month - 1, today.getUTCDate() + daysBefore));
-  const months = [await getCalendarMonth(userId, month, year)];
-  if (last.getUTCMonth() + 1 !== month) {
-    months.push(await getCalendarMonth(userId, last.getUTCMonth() + 1, last.getUTCFullYear()));
-  }
-
-  const paidLoans = await prisma.loan.findMany({
-    where: { userId, lastEmiPaidOn: { gte: new Date(Date.UTC(year, month - 1, 1)) } },
-    select: { id: true },
-  });
-  const paid = new Set(paidLoans.map((l) => `loan_emi-${l.id}`));
+): Promise<UpcomingEvent[]> {
   const sinceLastRun = lastRun ? daysBetween(lastRun, today) : Infinity;
-
-  return months
-    .flatMap((m) => m.events)
-    .map((e) => ({ ...e, daysLeft: daysBetween(today, new Date(e.date)) }))
-    .filter((e) => {
-      if (e.daysLeft < 0 || e.daysLeft > daysBefore) return false;
-      const thisMonth = Number(e.date.slice(5, 7)) === month;
-      if (thisMonth && paid.has(e.id)) return false;
-      // A card with nothing owing this month has no bill to pay
-      if (thisMonth && e.type === "credit_card" && e.amount === null) return false;
-      return e.daysLeft === 0 || daysBefore - e.daysLeft < sinceLastRun;
-    });
+  const items = await getUpcomingEvents(userId, today, daysBefore);
+  return items.filter((e) => e.daysLeft === 0 || daysBefore - e.daysLeft < sinceLastRun);
 }
 
 /** Sends today's reminder emails. Safe to call more than once a day. */

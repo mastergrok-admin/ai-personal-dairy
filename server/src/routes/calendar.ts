@@ -6,5 +6,6 @@ const router: Router = Router();
 router.use(authenticate);
 
 router.get("/", ctrl.month);
+router.get("/upcoming", ctrl.upcoming);
 
 export { router as calendarRouter };
