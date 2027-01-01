@@ -1,6 +1,7 @@
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { CalendarDays, PieChart, Receipt, Users } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { isNativeApp } from "@/lib/platform";
 
 const FEATURES = [
   {
@@ -27,6 +28,9 @@ const FEATURES = [
 
 function HomePage() {
   const { isAuthenticated } = useAuth();
+
+  // People who installed the app don't need the introduction
+  if (isNativeApp) return <Navigate to="/overview" replace />;
 
   return (
     <div className="py-8 sm:py-16">

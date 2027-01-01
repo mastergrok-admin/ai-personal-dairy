@@ -97,3 +97,12 @@ export function reminderEmailHtml(
     <p style="margin: 0; font-size: 12px; color: #9ca3af;">You can turn these emails off on the Reminders page.</p>
   `);
 }
+
+export function passwordResetEmailHtml(name: string, resetUrl: string): string {
+  return layout(`
+    <h2 style="margin: 0 0 16px; font-size: 18px; color: #111827;">Reset your password</h2>
+    <p style="margin: 0 0 8px; font-size: 14px; color: #4b5563; line-height: 1.5;">Hi ${escapeHtml(name)}, use the button below to choose a new password.</p>
+    ${button("Choose a new password", resetUrl)}
+    <p style="margin: 0; font-size: 12px; color: #9ca3af;">This link works once and expires in 1 hour. If you didn't ask for it, ignore this email and your password stays the same.</p>
+  `);
+}

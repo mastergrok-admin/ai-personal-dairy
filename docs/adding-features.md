@@ -271,6 +271,15 @@ Check new pages at 360px wide. The layout already adds page padding on phones, s
 - **Page headers:** use `flex flex-wrap ... gap-3` so buttons move below the title instead of being squeezed.
 - **Touch:** `styles/index.css` makes buttons at least 40px tall on touch screens and form fields 16px, which stops iOS zooming in.
 
+### Android app
+
+The Android app bundles a copy of the client, so client changes reach it only in a new APK. Web deployments don't update it.
+
+- Run `pnpm --filter @diary/client run android:sync` to copy your changes into `client/android`, or `android:apk` to also build the APK. See the [APK guide](deployment.md#android-app-apk).
+- Run `android:sync` after adding a Capacitor plugin too, and commit the Gradle files it changes.
+- Use `isNativeApp` from `@/lib/platform` for anything that should differ in the app. For example, OAuth buttons are hidden there.
+- Call the API through the helpers above. Native networking handles the session cookies, so no extra auth code is needed.
+
 ### Server helpers
 
 - `utils/dates.ts`: use these for anything date-based. Dates are stored as UTC midnight.

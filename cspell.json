@@ -139,7 +139,14 @@
     "utilised",
     "Vikas",
     "Yojana",
-    "Zomato"
+    "Zomato",
+    "capacitorjs",
+    "findiary",
+    "genkeypair",
+    "gradlew",
+    "keyalg",
+    "keysize",
+    "keytool"
   ],
   "ignorePaths": [
     "node_modules",
@@ -149,7 +156,8 @@
     "*.min.css",
     "prisma/migrations",
     ".turbo",
-    "coverage"
+    "coverage",
+    "client/android"
   ],
   "ignoreRegExpList": [
     "/[a-f0-9]{7,40}/g",

@@ -12,6 +12,7 @@ An AI-powered personal diary application built as a fullstack TypeScript monorep
 | Database       | PostgreSQL                                        |
 | Language       | TypeScript (strict mode)                          |
 | Monorepo       | pnpm workspaces, Turborepo                        |
+| Android app    | Capacitor (see [APK guide](docs/deployment.md#android-app-apk)) |
 | Deployment     | Netlify (client), Render (server + DB)            |
 
 ## Features

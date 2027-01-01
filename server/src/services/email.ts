@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { env } from "../config/env.js";
-import { welcomeEmailHtml, verificationEmailHtml, inviteEmailHtml, reminderEmailHtml } from "../templates/email.js";
+import { welcomeEmailHtml, verificationEmailHtml, inviteEmailHtml, passwordResetEmailHtml, reminderEmailHtml } from "../templates/email.js";
 
 function createTransport() {
   if (!env.SMTP_HOST) {
@@ -19,6 +19,8 @@ function createTransport() {
 }
 
 const transport = createTransport();
+
+export const emailConfigured = transport !== null;
 
 /** Resolves to false when the email could not be handed to the mail server. */
 async function sendMail(to: string, subject: string, html: string): Promise<boolean> {
@@ -51,6 +53,14 @@ export async function sendVerificationEmail(
 ): Promise<void> {
   const verifyUrl = `${env.CLIENT_URL}/auth/verify-email?token=${token}`;
   await sendMail(user.email, "Verify your email — AI Personal Diary", verificationEmailHtml(user.name, verifyUrl));
+}
+
+export async function sendPasswordResetEmail(
+  user: { name: string; email: string },
+  token: string,
+): Promise<void> {
+  const resetUrl = `${env.CLIENT_URL}/auth/reset-password?token=${token}`;
+  await sendMail(user.email, "Reset your FinDiary password", passwordResetEmailHtml(user.name, resetUrl));
 }
 
 export async function sendInviteEmail(

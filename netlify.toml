@@ -5,6 +5,14 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  VITE_API_URL = "/api" # overrides the value in the Netlify dashboard
+
+# The browser sees one domain, so the API's SameSite=Lax session cookies work
+[[redirects]]
+  from = "/api/*"
+  to = "https://ai-diary-server-x16c.onrender.com/api/:splat"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/*"

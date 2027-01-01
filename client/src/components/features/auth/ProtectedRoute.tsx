@@ -1,4 +1,5 @@
 import { Navigate } from "react-router-dom";
+import { LoadingScreen } from "@/components/ui/loading-screen";
 import { useAuth } from "@/hooks/useAuth";
 
 interface ProtectedRouteProps {
@@ -10,11 +11,7 @@ function ProtectedRoute({ children, permission }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading, hasPermission } = useAuth();
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   if (!isAuthenticated) {

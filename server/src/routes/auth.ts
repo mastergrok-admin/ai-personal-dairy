@@ -12,6 +12,9 @@ import {
   microsoftCallback,
   verifyEmailHandler,
   resendVerificationHandler,
+  changePasswordHandler,
+  forgotPasswordHandler,
+  resetPasswordHandler,
 } from "../controllers/auth.js";
 import { env } from "../config/env.js";
 
@@ -24,6 +27,9 @@ authRouter.post("/refresh", refresh);
 authRouter.get("/me", authenticate, me);
 authRouter.get("/verify-email", verifyEmailHandler);
 authRouter.post("/resend-verification", authenticate, resendVerificationHandler);
+authRouter.post("/change-password", authenticate, changePasswordHandler);
+authRouter.post("/forgot-password", forgotPasswordHandler);
+authRouter.post("/reset-password", resetPasswordHandler);
 
 // Google OAuth (only if configured)
 if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {

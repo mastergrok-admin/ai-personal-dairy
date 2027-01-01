@@ -26,6 +26,22 @@ function processQueue(success: boolean) {
 // Endpoints that should not trigger a token refresh on 401
 const NO_REFRESH_ENDPOINTS = ["/auth/refresh", "/auth/login", "/auth/register", "/auth/me"];
 
+// The free server sleeps when idle, and the proxy in front of it gives up before
+// it wakes. These requests are safe to repeat, so keep trying until it answers.
+const GATEWAY_ERRORS = [502, 503, 504];
+const MAX_WAKE_RETRIES = 4;
+const WAKE_RETRY_DELAY_MS = 3000;
+
+async function fetchWhenAwake(url: string, init: RequestInit, canRepeat: boolean): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, init);
+    if (!canRepeat || !GATEWAY_ERRORS.includes(response.status) || attempt >= MAX_WAKE_RETRIES) {
+      return response;
+    }
+    await new Promise((resolve) => setTimeout(resolve, WAKE_RETRY_DELAY_MS));
+  }
+}
+
 interface RequestOptions extends RequestInit {
   silent?: boolean;
   _retry?: boolean;
@@ -38,14 +54,19 @@ async function request<T>(
   const url = `${API_BASE_URL}${endpoint}`;
   const { silent, _retry, ...fetchOptions } = options || {};
 
-  const response = await fetch(url, {
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...fetchOptions?.headers,
+  const method = fetchOptions.method ?? "GET";
+  const response = await fetchWhenAwake(
+    url,
+    {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...fetchOptions?.headers,
+      },
+      ...fetchOptions,
     },
-    ...fetchOptions,
-  });
+    method === "GET" || endpoint === "/auth/login",
+  );
 
   if (!response.ok) {
     // 401 handling with silent refresh

@@ -5,6 +5,8 @@ import { useTheme } from "@/hooks/useTheme";
 import { LoginForm } from "@/components/features/auth/LoginForm";
 import { OAuthButtons } from "@/components/features/auth/OAuthButtons";
 import { AuroraText } from "@/components/ui/aurora-text";
+import { LoadingScreen } from "@/components/ui/loading-screen";
+import { isNativeApp } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 
@@ -20,7 +22,7 @@ function LoginPage() {
       toast.success("Email verified! You can now sign in.");
   }, [searchParams]);
 
-  if (isLoading) return null;
+  if (isLoading) return <LoadingScreen />;
   if (isAuthenticated) return <Navigate to="/dashboard" replace />;
 
   return (
@@ -53,15 +55,20 @@ function LoginPage() {
         >
           <LoginForm />
 
-          <div className="my-6 flex items-center gap-3">
-            <div className="flex-1 border-t border-slate-200 dark:border-white/10" />
-            <span className="text-xs text-slate-400 dark:text-white/30">
-              or continue with
-            </span>
-            <div className="flex-1 border-t border-slate-200 dark:border-white/10" />
-          </div>
+          {/* Google blocks sign-in inside embedded browsers, so the app uses email only */}
+          {!isNativeApp && (
+            <>
+              <div className="my-6 flex items-center gap-3">
+                <div className="flex-1 border-t border-slate-200 dark:border-white/10" />
+                <span className="text-xs text-slate-400 dark:text-white/30">
+                  or continue with
+                </span>
+                <div className="flex-1 border-t border-slate-200 dark:border-white/10" />
+              </div>
 
-          <OAuthButtons />
+              <OAuthButtons />
+            </>
+          )}
 
           <p className="mt-6 text-center text-sm text-slate-600 dark:text-white/40">
             Don't have an account?{" "}

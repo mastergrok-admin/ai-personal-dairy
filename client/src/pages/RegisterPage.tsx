@@ -4,6 +4,8 @@ import { useTheme } from "@/hooks/useTheme";
 import { RegisterForm } from "@/components/features/auth/RegisterForm";
 import { OAuthButtons } from "@/components/features/auth/OAuthButtons";
 import { AuroraText } from "@/components/ui/aurora-text";
+import { LoadingScreen } from "@/components/ui/loading-screen";
+import { isNativeApp } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 
 function RegisterPage() {
@@ -13,7 +15,7 @@ function RegisterPage() {
   const inviteToken = searchParams.get("invite") || undefined;
   const inviteEmail = searchParams.get("email") || undefined;
 
-  if (isLoading) return null;
+  if (isLoading) return <LoadingScreen />;
   if (isAuthenticated) return <Navigate to="/dashboard" replace />;
 
   return (
@@ -52,15 +54,20 @@ function RegisterPage() {
         >
           <RegisterForm inviteToken={inviteToken} inviteEmail={inviteEmail} />
 
-          <div className="my-6 flex items-center gap-3">
-            <div className="flex-1 border-t border-slate-200 dark:border-white/10" />
-            <span className="text-xs text-slate-400 dark:text-white/30">
-              or continue with
-            </span>
-            <div className="flex-1 border-t border-slate-200 dark:border-white/10" />
-          </div>
+          {/* Google blocks sign-in inside embedded browsers, so the app uses email only */}
+          {!isNativeApp && (
+            <>
+              <div className="my-6 flex items-center gap-3">
+                <div className="flex-1 border-t border-slate-200 dark:border-white/10" />
+                <span className="text-xs text-slate-400 dark:text-white/30">
+                  or continue with
+                </span>
+                <div className="flex-1 border-t border-slate-200 dark:border-white/10" />
+              </div>
 
-          <OAuthButtons />
+              <OAuthButtons />
+            </>
+          )}
 
           <p className="mt-6 text-center text-sm text-slate-600 dark:text-white/40">
             Already have an account?{" "}

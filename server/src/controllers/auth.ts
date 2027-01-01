@@ -16,15 +16,21 @@ import {
 import { env } from "../config/env.js";
 import type { AuthenticatedRequest } from "../middleware/authenticate.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { ConflictError, UnauthorizedError, NotFoundError, ValidationError } from "../utils/errors.js";
+import { AppError, ConflictError, UnauthorizedError, NotFoundError, ValidationError } from "../utils/errors.js";
 import { generateVerificationToken, verifyEmail as verifyEmailService, resendVerification } from "../services/verification.js";
-import { sendWelcomeEmail, sendVerificationEmail } from "../services/email.js";
+import { changePassword, createPasswordReset, resetPassword } from "../services/passwords.js";
+import { emailConfigured, sendPasswordResetEmail, sendWelcomeEmail, sendVerificationEmail } from "../services/email.js";
 import { acceptInvite, markInviteAccepted } from "../services/invites.js";
+
+const newPasswordSchema = z
+  .string()
+  .min(8, "Password must be at least 8 characters")
+  .max(100, "Password must be at most 100 characters");
 
 const registerSchema = z.object({
   name: z.string().min(1).max(100),
   email: z.string().email(),
-  password: z.string().min(8).max(100),
+  password: newPasswordSchema,
   inviteToken: z.string().optional(),
 });
 
@@ -253,4 +259,41 @@ export const resendVerificationHandler = asyncHandler(async (req, res) => {
   void sendVerificationEmail({ name: user.name, email: user.email }, token);
 
   res.json({ success: true, message: "Verification email sent" });
+});
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: newPasswordSchema,
+});
+
+export const changePasswordHandler = asyncHandler(async (req, res) => {
+  const { userId, userEmail } = req as AuthenticatedRequest;
+  const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
+  await changePassword(userId, currentPassword, newPassword);
+
+  // Every session was revoked; keep this one signed in
+  setAuthCookies(res, generateAccessToken(userId, userEmail), await generateRefreshToken(userId));
+  res.json({ success: true });
+});
+
+export const forgotPasswordHandler = asyncHandler(async (req, res) => {
+  const { email } = z.object({ email: z.string().email() }).parse(req.body);
+  if (!emailConfigured) {
+    throw new AppError("Password reset emails are not set up yet. Ask your administrator", 501);
+  }
+
+  const reset = await createPasswordReset(email);
+  if (reset) void sendPasswordResetEmail(reset.user, reset.token);
+
+  // Same answer either way, so this can't be used to find out who has an account
+  res.json({ success: true });
+});
+
+export const resetPasswordHandler = asyncHandler(async (req, res) => {
+  const { token, newPassword } = z
+    .object({ token: z.string().min(1), newPassword: newPasswordSchema })
+    .parse(req.body);
+  await resetPassword(token, newPassword);
+  clearAuthCookies(res);
+  res.json({ success: true });
 });
