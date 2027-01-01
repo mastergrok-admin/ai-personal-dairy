@@ -215,7 +215,7 @@ export default function GSTPage() {
         </form>
       </Modal>
 
-      <Modal open={entryOpen} onClose={() => setEntryOpen(false)} title={editing ? "Edit month" : "Add month"} className="max-w-lg">
+      <Modal open={entryOpen} onClose={() => setEntryOpen(false)} title={editing ? "Edit month" : "Add month"} className="sm:max-w-lg">
         <form onSubmit={saveEntry} className={formGridCls}>
           <Field label="Month" className="sm:col-span-2">
             <input className={inputCls} type="month" required disabled={!!editing} pattern="\d{4}-\d{2}" value={period} onChange={(e) => setPeriod(e.target.value)} />

@@ -15,7 +15,7 @@ function Layout() {
         {showVerificationBanner && <VerificationBanner />}
         <Outlet />
       </main>
-      <Toaster position="top-right" />
+      <Toaster position="top-right" containerStyle={{ top: "calc(1rem + var(--safe-top))" }} />
     </div>
   );
 }

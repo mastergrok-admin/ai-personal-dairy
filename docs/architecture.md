@@ -34,11 +34,12 @@ ai-personal-dairy/
 │   │   │   │   ├── expenses/        # QuickAddExpense, CategoryRanking, ColumnChart
 │   │   │   │   └── admin/           # UserTable, RoleManager, PermissionManager
 │   │   │   ├── ui/                  # Primitive UI: command-palette, modal, page-kit, styles, skeleton, etc.
-│   │   │   └── layout/              # Header, Layout
+│   │   │   └── layout/              # Header, Layout, Sidebar (desktop), TabBar (phones)
 │   │   ├── lib/
 │   │   │   ├── navigation.ts        # Nav groups shared by the sidebar and Ctrl+K
 │   │   │   └── utils.ts             # cn()
 │   │   ├── hooks/
+│   │   │   ├── useAppLock.tsx       # Fingerprint lock for the Android app
 │   │   │   ├── useApiData.ts        # GET + loading state + reload
 │   │   │   ├── useAuth.tsx          # Auth context, provider, and hook
 │   │   │   └── useTheme.tsx         # Dark/light mode via localStorage key "theme" and document.documentElement.classList
@@ -49,7 +50,7 @@ ai-personal-dairy/
 │   │   │   ├── HomePage.tsx
 │   │   │   ├── LoginPage.tsx
 │   │   │   ├── RegisterPage.tsx
-│   │   │   ├── ForgotPasswordPage.tsx, ResetPasswordPage.tsx, AccountPage.tsx
+│   │   │   ├── ForgotPasswordPage.tsx, ResetPasswordPage.tsx, AccountPage.tsx, MorePage.tsx
 │   │   │   ├── AuthCallbackPage.tsx # OAuth redirect handler
 │   │   │   ├── DashboardPage.tsx
 │   │   │   └── NotFoundPage.tsx
@@ -801,6 +802,12 @@ The Android build reads `client/.env.android` instead. Its release signing uses 
 ### Android app
 
 The app serves the built client from `https://localhost` inside a WebView. `CapacitorHttp` sends API calls through Android's native HTTP stack, so the server's httpOnly `SameSite=Lax` cookies work and no CORS change is needed. Use `isNativeApp` from `client/src/lib/platform.ts` for app-only behavior.
+
+**App lock** (`useAppLock`) asks for a fingerprint, face or the phone's PIN when the app opens or returns after a minute. It is optional and stored on the phone. It guards the screen, not the account: the session is still the 7-day cookie, so a password is needed once that expires. Nothing loads before the first unlock. "Sign in with password instead" signs out first.
+
+### Session renewal
+
+When the client starts, it calls `/auth/me` and, if the 15-minute access token has expired, `/auth/refresh` before treating the user as signed out.
 
 ---
 

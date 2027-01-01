@@ -119,7 +119,9 @@ export default function ExpensesPage() {
         </Link>
       </PageHeader>
 
-      <QuickAddExpense members={members.data ?? []} frequentCategories={ranking.slice(0, 5).map((c) => c.category)} onAdded={handleAdded} />
+      <div className="hidden lg:block">
+        <QuickAddExpense members={members.data ?? []} frequentCategories={ranking.slice(0, 5).map((c) => c.category)} onAdded={handleAdded} />
+      </div>
 
       <div className="flex items-center justify-center gap-3">
         <button type="button" className={navCls} onClick={() => move(-1)} aria-label="Previous month"><ChevronLeft className="h-5 w-5" /></button>
@@ -130,7 +132,7 @@ export default function ExpensesPage() {
       {list.loading || summary.loading ? (
         <PageSkeleton />
       ) : !s || s.totalPaise === 0 ? (
-        <EmptyState icon={Receipt} title="Nothing spent this month" text="Add your first expense above, or import a bank statement." />
+        <EmptyState icon={Receipt} title="Nothing spent this month" text="Add an expense, or import a bank statement." />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

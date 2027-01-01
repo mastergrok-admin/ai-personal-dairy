@@ -26,8 +26,11 @@ export function Modal({
         <Dialog.Content
           {...(!description && { "aria-describedby": undefined })}
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto -translate-x-1/2 -translate-y-1/2",
-            "overscroll-contain rounded-xl border p-4 shadow-2xl outline-none sm:p-6",
+            "fixed z-50 max-h-[90dvh] w-full overflow-y-auto overscroll-contain border shadow-2xl outline-none",
+            // phones: a sheet from the bottom edge
+            "inset-x-0 bottom-0 rounded-t-2xl p-4 pb-[calc(1rem+var(--safe-bottom))] max-sm:max-w-none max-sm:data-[state=open]:animate-sheet-in",
+            // larger screens: a centered dialog
+            "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6",
             // light
             "border-slate-200 bg-white",
             // dark
@@ -35,6 +38,7 @@ export function Modal({
             className
           )}
         >
+          <div aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-600 sm:hidden" />
           <Dialog.Title className="text-base font-semibold text-slate-900 dark:text-white">
             {title}
           </Dialog.Title>

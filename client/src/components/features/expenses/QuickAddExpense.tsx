@@ -22,10 +22,13 @@ interface QuickAddExpenseProps {
   /** Shown first, so everyday categories are one tap away */
   frequentCategories: ExpenseCategory[];
   onAdded: (expense: ExpenseResponse) => void;
+  /** Without its own card, for use inside a sheet */
+  bare?: boolean;
+  autoFocus?: boolean;
 }
 
 /** Amount, category, done. The date defaults to today and the person is remembered. */
-export function QuickAddExpense({ members, frequentCategories, onAdded }: QuickAddExpenseProps) {
+export function QuickAddExpense({ members, frequentCategories, onAdded, bare, autoFocus }: QuickAddExpenseProps) {
   const { user } = useAuth();
   const amountRef = useRef<HTMLInputElement>(null);
   const [amount, setAmount] = useState("");
@@ -86,10 +89,11 @@ export function QuickAddExpense({ members, frequentCategories, onAdded }: QuickA
   }
 
   return (
-    <form onSubmit={handleSubmit} className={cn(cardCls, "space-y-4 p-4 sm:p-5")}>
+    <form onSubmit={handleSubmit} className={cn("space-y-4", !bare && cn(cardCls, "p-4 sm:p-5"))}>
       <Field label="Amount (₹)">
         <input
           ref={amountRef}
+          autoFocus={autoFocus}
           className={cn(inputCls, "text-2xl font-semibold sm:max-w-xs")}
           type="number"
           inputMode="decimal"

@@ -256,7 +256,7 @@ function OverviewPage() {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Overview</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Your family's financial snapshot.</p>
         </div>
-        <Link to="/expenses" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90">
+        <Link to="/expenses" className="hidden rounded-lg lg:block bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90">
           Add expense
         </Link>
       </div>

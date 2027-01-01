@@ -4,6 +4,7 @@ import {
   useState,
   useEffect,
   useCallback,
+  useRef,
   type ReactNode,
 } from "react";
 import { api } from "@/services/api";
@@ -62,9 +63,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const refreshAuth = useCallback(async () => {
+  const loadSession = useCallback(async () => {
     try {
-      const res = await api.get<ApiResponse<AuthResponse>>("/auth/me");
+      // The access token lasts 15 minutes and the session 7 days, so returning
+      // users usually need their session renewed first
+      const res = await api
+        .get<ApiResponse<AuthResponse>>("/auth/me")
+        .catch(async () => {
+          await api.post("/auth/refresh");
+          return api.get<ApiResponse<AuthResponse>>("/auth/me");
+        });
       if (res.success && res.data) {
         setAuth(res.data);
       } else {
@@ -74,6 +82,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearAuth();
     }
   }, []);
+
+  // Each refresh token works once, so overlapping calls must share a request
+  const pending = useRef<Promise<void> | null>(null);
+  const refreshAuth = useCallback(() => {
+    pending.current ??= loadSession().finally(() => {
+      pending.current = null;
+    });
+    return pending.current;
+  }, [loadSession]);
 
   useEffect(() => {
     refreshAuth();

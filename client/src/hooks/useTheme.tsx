@@ -6,6 +6,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { setSystemBarTheme } from "@/lib/platform";
+
 type Theme = "dark" | "light";
 
 interface ThemeContextType {
@@ -29,6 +31,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       root.classList.remove("dark");
     }
     localStorage.setItem("theme", theme);
+    setSystemBarTheme(theme);
   }, [theme]);
 
   const toggleTheme = () =>

@@ -14,6 +14,7 @@ import { ProtectedRoute } from "./components/features/auth/ProtectedRoute";
 
 // Signed-in pages load on demand
 const OverviewPage = lazy(() => import("./pages/OverviewPage"));
+const MorePage = lazy(() => import("./pages/MorePage"));
 const AccountPage = lazy(() => import("./pages/AccountPage"));
 const FamilyPage = lazy(() => import("./pages/finance/FamilyPage"));
 const RemindersPage = lazy(() => import("./pages/finance/RemindersPage"));
@@ -69,6 +70,7 @@ function App() {
       >
         <Route path="overview" element={<OverviewPage />} />
         <Route path="dashboard" element={<Navigate to="/overview" replace />} />
+        <Route path="more" element={<MorePage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="bank-accounts" element={<BankAccountsPage />} />
         <Route path="family" element={<FamilyPage />} />

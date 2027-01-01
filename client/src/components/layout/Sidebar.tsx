@@ -2,34 +2,22 @@ import { NavLink } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 import {
-  Users2,
-  ShieldCheck,
-  KeyRound,
   Settings,
   ChevronDown,
   LogOut,
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
-import { NAV_GROUPS } from "@/lib/navigation";
+import { ADMIN_NAV_ITEMS, NAV_GROUPS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 
-const adminNavItems = [
-  { to: "/admin/users", label: "Users", permission: "user.read", icon: Users2 },
-  { to: "/admin/roles", label: "Roles", permission: "role.read", icon: ShieldCheck },
-  { to: "/admin/permissions", label: "Permissions", permission: "permission.read", icon: KeyRound },
-  { to: "/admin/settings", label: "Settings", permission: "admin.settings.read", icon: Settings },
-];
-
 interface SidebarProps {
-  isOpen: boolean;
-  onClose: () => void;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
 }
 
-function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }: SidebarProps) {
+function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps) {
   const { user, hasPermission, logout } = useAuth();
   const [adminOpen, setAdminOpen] = useState(false);
   const hasAdminAccess = hasPermission("user.read");
@@ -54,29 +42,11 @@ function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }: SidebarProp
 
   return (
     <>
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
-          onClick={onClose}
-        />
-      )}
-
       <aside
         className={cn(
-          "fixed left-0 top-0 z-50 flex h-dvh flex-col transition-all duration-300",
-          // mobile width always full
-          "w-60",
-          // desktop width based on collapse state
-          isCollapsed ? "lg:w-16" : "lg:w-60",
-          // mobile background: dark gradient
-          "bg-gradient-to-b from-ocean-900 to-ocean-800",
-          // desktop light mode: white
-          "lg:from-white lg:to-white lg:bg-white lg:border-r lg:border-slate-200",
-          // desktop dark mode: dark
-          "dark:lg:from-slate-900 dark:lg:to-slate-900 dark:lg:bg-slate-900 dark:lg:border-white/10",
-          // mobile slide animation
-          "transition-transform lg:translate-x-0",
-          isOpen ? "translate-x-0" : "-translate-x-full"
+          "fixed left-0 top-0 z-40 hidden h-dvh flex-col border-r border-slate-200 bg-white transition-all duration-300 lg:flex",
+          "dark:border-white/10 dark:bg-slate-900",
+          isCollapsed ? "w-16" : "w-60"
         )}
       >
         {/* Logo + collapse toggle */}
@@ -130,7 +100,6 @@ function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }: SidebarProp
                   key={item.to}
                   to={item.to}
                   className={linkClass}
-                  onClick={onClose}
                   title={isCollapsed ? item.label : undefined}
                 >
                   <item.icon className="h-4 w-4 shrink-0" />
@@ -146,14 +115,13 @@ function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }: SidebarProp
 
               {isCollapsed ? (
                 /* Collapsed: show admin items as icon-only */
-                adminNavItems
+                ADMIN_NAV_ITEMS
                   .filter((item) => hasPermission(item.permission))
                   .map((item) => (
                     <NavLink
                       key={item.to}
                       to={item.to}
                       className={linkClass}
-                      onClick={onClose}
                       title={item.label}
                     >
                       <item.icon className="h-4 w-4 shrink-0" />
@@ -184,14 +152,13 @@ function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }: SidebarProp
                   </button>
                   {adminOpen && (
                     <div className="ml-7 space-y-0.5">
-                      {adminNavItems
+                      {ADMIN_NAV_ITEMS
                         .filter((item) => hasPermission(item.permission))
                         .map((item) => (
                           <NavLink
                             key={item.to}
                             to={item.to}
                             className={linkClass}
-                            onClick={onClose}
                           >
                             <item.icon className="h-4 w-4 shrink-0" />
                             <span>{item.label}</span>

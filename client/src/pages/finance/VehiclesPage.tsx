@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Car, Plus, Edit2, Trash2, AlertTriangle, Calendar, Link as LinkIcon, History } from "lucide-react";
+import { Modal } from "@/components/ui/modal";
 import { apiResult } from "@/services/api";
 import type {
   VehicleResponse,
@@ -218,216 +219,203 @@ export default function VehiclesPage() {
       )}
 
       {/* Vehicle Add/Edit Modal */}
-      {showModal && (
-        <div className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-800 max-h-[90dvh] overflow-y-auto">
-            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-              {editing ? "Edit Vehicle" : "Add Vehicle"}
-            </h2>
-            <div className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Owner (Family Member)</label>
-                  <select
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.familyMemberId}
-                    onChange={(e) => setForm({ ...form, familyMemberId: e.target.value })}
-                  >
-                    {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Vehicle Type</label>
-                  <select
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.vehicleType}
-                    onChange={(e) => setForm({ ...form, vehicleType: e.target.value as VehicleType })}
-                  >
-                    {VEHICLE_TYPE_VALUES.map((v) => <option key={v} value={v}>{VEHICLE_TYPE_LABELS[v]}</option>)}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Make</label>
-                  <input
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.make}
-                    onChange={(e) => setForm({ ...form, make: e.target.value })}
-                    placeholder="e.g. Maruti Suzuki"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Model</label>
-                  <input
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.model}
-                    onChange={(e) => setForm({ ...form, model: e.target.value })}
-                    placeholder="e.g. Swift"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Year of Manufacture</label>
-                  <input
-                    type="number"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.yearOfManufacture}
-                    onChange={(e) => setForm({ ...form, yearOfManufacture: parseInt(e.target.value, 10) })}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Reg. Last 4 Digits</label>
-                  <input
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.registrationLast4}
-                    maxLength={4}
-                    onChange={(e) => setForm({ ...form, registrationLast4: e.target.value })}
-                    placeholder="Optional"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Fuel Type</label>
-                  <select
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.fuelType}
-                    onChange={(e) => setForm({ ...form, fuelType: e.target.value as FuelType })}
-                  >
-                    {FUEL_TYPE_VALUES.map((v) => <option key={v} value={v}>{FUEL_TYPE_LABELS[v]}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Current Value (₹)</label>
-                  <input
-                    type="number"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.currentValue}
-                    onChange={(e) => setForm({ ...form, currentValue: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">PUC Expiry</label>
-                  <input
-                    type="date"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.pucExpiryDate}
-                    onChange={(e) => setForm({ ...form, pucExpiryDate: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">RC Renewal Date</label>
-                  <input
-                    type="date"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.rcRenewalDate}
-                    onChange={(e) => setForm({ ...form, rcRenewalDate: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Notes</label>
-                <textarea
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                  rows={2}
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                />
-              </div>
+      <Modal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title={editing ? "Edit Vehicle" : "Add Vehicle"}
+        className="sm:max-w-lg"
+      >
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Owner (Family Member)</label>
+              <select
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.familyMemberId}
+                onChange={(e) => setForm({ ...form, familyMemberId: e.target.value })}
+              >
+                {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+              </select>
             </div>
-            <div className="mt-5 flex justify-end gap-3">
-              <button
-                onClick={() => setShowModal(false)}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300"
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Vehicle Type</label>
+              <select
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.vehicleType}
+                onChange={(e) => setForm({ ...form, vehicleType: e.target.value as VehicleType })}
               >
-                Cancel
-              </button>
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90 disabled:opacity-50"
-              >
-                {saving ? "Saving..." : "Save"}
-              </button>
+                {VEHICLE_TYPE_VALUES.map((v) => <option key={v} value={v}>{VEHICLE_TYPE_LABELS[v]}</option>)}
+              </select>
             </div>
           </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Make</label>
+              <input
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.make}
+                onChange={(e) => setForm({ ...form, make: e.target.value })}
+                placeholder="e.g. Maruti Suzuki"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Model</label>
+              <input
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.model}
+                onChange={(e) => setForm({ ...form, model: e.target.value })}
+                placeholder="e.g. Swift"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Year of Manufacture</label>
+              <input
+                type="number"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.yearOfManufacture}
+                onChange={(e) => setForm({ ...form, yearOfManufacture: parseInt(e.target.value, 10) })}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Reg. Last 4 Digits</label>
+              <input
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.registrationLast4}
+                maxLength={4}
+                onChange={(e) => setForm({ ...form, registrationLast4: e.target.value })}
+                placeholder="Optional"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Fuel Type</label>
+              <select
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.fuelType}
+                onChange={(e) => setForm({ ...form, fuelType: e.target.value as FuelType })}
+              >
+                {FUEL_TYPE_VALUES.map((v) => <option key={v} value={v}>{FUEL_TYPE_LABELS[v]}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Current Value (₹)</label>
+              <input
+                type="number"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.currentValue}
+                onChange={(e) => setForm({ ...form, currentValue: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">PUC Expiry</label>
+              <input
+                type="date"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.pucExpiryDate}
+                onChange={(e) => setForm({ ...form, pucExpiryDate: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">RC Renewal Date</label>
+              <input
+                type="date"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.rcRenewalDate}
+                onChange={(e) => setForm({ ...form, rcRenewalDate: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Notes</label>
+            <textarea
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+              rows={2}
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            />
+          </div>
         </div>
-      )}
+        <div className="mt-5 flex justify-end gap-3">
+          <button
+            onClick={() => setShowModal(false)}
+            className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90 disabled:opacity-50"
+          >
+            {saving ? "Saving..." : "Save"}
+          </button>
+        </div>
+      </Modal>
 
       {/* Service History Modal */}
-      {historyVehicle && (
-        <div className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-2xl overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-800 max-h-[90dvh] overflow-y-auto">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                Service History — {historyVehicle.make} {historyVehicle.model}
-              </h2>
-              <button
-                onClick={() => setHistoryVehicle(null)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="mb-6 rounded-xl bg-slate-50 p-4 dark:bg-slate-700/50">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-medium text-slate-900 dark:text-white">Add Service Record</h3>
-                <button
-                  onClick={() => setShowServiceForm(!showServiceForm)}
-                  className="text-xs font-medium text-ocean-accent"
-                >
-                  {showServiceForm ? "Cancel" : "+ Add New"}
-                </button>
-              </div>
-              {showServiceForm && (
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <input type="date" className="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:bg-slate-700" value={srvDate} onChange={(e)=>setSrvDate(e.target.value)} />
-                  <input type="number" placeholder="Cost (₹)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:bg-slate-700" value={srvCost} onChange={(e)=>setSrvCost(e.target.value)} />
-                  <input type="number" placeholder="Odometer (km)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:bg-slate-700" value={srvOdo} onChange={(e)=>setSrvOdo(e.target.value)} />
-                  <input type="text" placeholder="Service Centre" className="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:bg-slate-700" value={srvCentre} onChange={(e)=>setSrvCentre(e.target.value)} />
-                  <input type="text" placeholder="Description" className="sm:col-span-2 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:bg-slate-700" value={srvDesc} onChange={(e)=>setSrvDesc(e.target.value)} />
-                  <button onClick={handleAddService} disabled={saving} className="sm:col-span-2 rounded-lg bg-ocean-accent py-2 text-sm font-medium text-white">Save Record</button>
-                </div>
-              )}
-            </div>
-
-            {loadingHistory ? (
-              <p className="text-center text-slate-500">Loading history...</p>
-            ) : history.length === 0 ? (
-              <p className="text-center text-slate-500 italic">No service records found.</p>
-            ) : (
-              <div className="space-y-3">
-                {history.map((s) => (
-                  <div key={s.id} className="flex items-start justify-between rounded-xl border border-slate-100 p-3 dark:border-slate-700">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900 dark:text-white">{rupees(s.cost)}</span>
-                        <span className="text-xs text-slate-500">• {new Date(s.date).toLocaleDateString("en-IN")}</span>
-                      </div>
-                      <p className="text-sm text-slate-700 dark:text-slate-300">{s.description || "General Service"}</p>
-                      <p className="text-xs text-slate-500">
-                        {s.serviceCentre && `At ${s.serviceCentre}`}
-                        {s.odometer && ` • ${s.odometer.toLocaleString()} km`}
-                      </p>
-                    </div>
-                    <button onClick={() => handleDeleteService(s.id)} className="text-slate-300 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
-                  </div>
-                ))}
-              </div>
-            )}
+      <Modal
+        open={!!historyVehicle}
+        onClose={() => setHistoryVehicle(null)}
+        title={`Service history: ${historyVehicle?.make ?? ""} ${historyVehicle?.model ?? ""}`}
+        className="sm:max-w-2xl"
+      >
+        <div className="mb-6 rounded-xl bg-slate-50 p-4 dark:bg-slate-700/50">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-medium text-slate-900 dark:text-white">Add Service Record</h3>
+            <button
+              onClick={() => setShowServiceForm(!showServiceForm)}
+              className="text-xs font-medium text-ocean-accent"
+            >
+              {showServiceForm ? "Cancel" : "+ Add New"}
+            </button>
           </div>
+          {showServiceForm && (
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <input type="date" className="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:bg-slate-700" value={srvDate} onChange={(e)=>setSrvDate(e.target.value)} />
+              <input type="number" placeholder="Cost (₹)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:bg-slate-700" value={srvCost} onChange={(e)=>setSrvCost(e.target.value)} />
+              <input type="number" placeholder="Odometer (km)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:bg-slate-700" value={srvOdo} onChange={(e)=>setSrvOdo(e.target.value)} />
+              <input type="text" placeholder="Service Centre" className="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:bg-slate-700" value={srvCentre} onChange={(e)=>setSrvCentre(e.target.value)} />
+              <input type="text" placeholder="Description" className="sm:col-span-2 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:bg-slate-700" value={srvDesc} onChange={(e)=>setSrvDesc(e.target.value)} />
+              <button onClick={handleAddService} disabled={saving} className="sm:col-span-2 rounded-lg bg-ocean-accent py-2 text-sm font-medium text-white">Save Record</button>
+            </div>
+          )}
         </div>
-      )}
+
+        {loadingHistory ? (
+          <p className="text-center text-slate-500">Loading history...</p>
+        ) : history.length === 0 ? (
+          <p className="text-center text-slate-500 italic">No service records found.</p>
+        ) : (
+          <div className="space-y-3">
+            {history.map((s) => (
+              <div key={s.id} className="flex items-start justify-between rounded-xl border border-slate-100 p-3 dark:border-slate-700">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-slate-900 dark:text-white">{rupees(s.cost)}</span>
+                    <span className="text-xs text-slate-500">• {new Date(s.date).toLocaleDateString("en-IN")}</span>
+                  </div>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">{s.description || "General Service"}</p>
+                  <p className="text-xs text-slate-500">
+                    {s.serviceCentre && `At ${s.serviceCentre}`}
+                    {s.odometer && ` • ${s.odometer.toLocaleString()} km`}
+                  </p>
+                </div>
+                <button onClick={() => handleDeleteService(s.id)} className="text-slate-300 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
+              </div>
+            ))}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

@@ -264,6 +264,8 @@ Never call `fetch` with `VITE_API_URL` directly: it already ends in `/api`, and 
 
 ### Phone layouts
 
+Phones get a tab bar instead of the sidebar. Pages added to `navigation.ts` appear under **More** automatically. Use the shared `Modal` for forms: it becomes a sheet on phones, closes with Android's back button, and takes `sm:max-w-*` for its desktop width. For anything fixed to a screen edge, add `var(--safe-top)` or `var(--safe-bottom)`.
+
 Check new pages at 360px wide. The layout already adds page padding on phones, so page wrappers use `sm:px-4 sm:py-6`.
 
 - **Forms:** start with one column (`grid gap-4 sm:grid-cols-2`) and always write `sm:col-span-2`. A plain `col-span-2` forces a second column on phones and the fields overlap.
