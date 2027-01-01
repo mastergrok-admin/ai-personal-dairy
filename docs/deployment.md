@@ -20,8 +20,7 @@
    - **Build command**: `pnpm run build`
    - **Publish directory**: `client/dist`
    - **Node version**: Set `NODE_VERSION=20` in environment variables
-5. Add environment variable:
-   - `VITE_API_URL` = `https://your-render-app.onrender.com/api`
+5. In `netlify.toml`, set the `/api/*` redirect to your server's address. `VITE_API_URL` is set to `/api` there, so you don't need it in the dashboard
 6. Deploy
 
 The `netlify.toml` at the repo root pre-configures these settings, so Netlify should auto-detect them.
@@ -70,8 +69,8 @@ The `netlify.toml` at the repo root pre-configures these settings, so Netlify sh
      - `ADMIN_SEED_PASSWORD` = (choose a strong password for the initial admin)
      - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` = (optional, for Google OAuth)
      - `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` = (optional, for Microsoft OAuth)
-     - `GOOGLE_CALLBACK_URL` = `https://your-server.onrender.com/api/auth/google/callback`
-     - `MICROSOFT_CALLBACK_URL` = `https://your-server.onrender.com/api/auth/microsoft/callback`
+     - `GOOGLE_CALLBACK_URL` = `https://your-app.netlify.app/api/auth/google/callback`
+     - `MICROSOFT_CALLBACK_URL` = `https://your-app.netlify.app/api/auth/microsoft/callback`
 
 ### Start Command
 
@@ -95,6 +94,22 @@ This creates the schema and seeds default roles and permissions. With `NODE_ENV=
 2. Set `CRON_SECRET` on the server to a long random string. A new Render Blueprint generates one for you.
 3. In the GitHub repo, open Settings > Secrets and variables > Actions and add `REMINDER_API_URL` (your server URL plus `/api`) and `CRON_SECRET` (the same value).
 4. Run the **Reminder emails** workflow once from the Actions tab to test it. After that it runs daily at about 07:47 India time. GitHub pauses scheduled workflows in public repos after 60 days without activity.
+
+### Reset the Database (deletes everything)
+
+The **Reset database** workflow erases every user and all their data, then recreates the tables, roles and admin user. There is no undo.
+
+1. Under **Settings > Secrets and variables > Actions**, add:
+
+   | Secret | Value |
+   |--------|-------|
+   | `PRODUCTION_DATABASE_URL` | Render database > **Connect > External Database URL** |
+   | `ADMIN_SEED_PASSWORD` | A new admin password, 12 characters or more |
+   | `ADMIN_SEED_EMAIL` | Optional: a real inbox for the admin. Default `admin@diary.app` |
+
+2. To keep a copy, export a backup from the Render dashboard first. Never upload a backup to this repository.
+3. Open **Actions > Reset database > Run workflow**, choose `main`, and type `DELETE ALL DATA`.
+4. Delete the `PRODUCTION_DATABASE_URL` secret afterward, so it can't be run by accident.
 
 ## Backend — Railway (Alternative)
 
@@ -128,10 +143,10 @@ This creates the schema and seeds default roles and permissions. With `NODE_ENV=
 - [ ] Frontend loads at your Netlify URL
 - [ ] Frontend can reach the backend API (check browser console for CORS errors)
 - [ ] `CLIENT_URL` on Render matches your exact Netlify URL (no trailing slash)
-- [ ] `VITE_API_URL` on Netlify matches your exact Render URL + `/api`
+- [ ] The `/api/*` redirect in `netlify.toml` points to your exact Render URL
 - [ ] `JWT_SECRET` is set on Render (required — server won't start without it)
 - [ ] Login works with admin credentials (`admin@diary.app`)
-- [ ] OAuth callback URLs match the Render server URL (if OAuth is configured)
+- [ ] OAuth callback URLs use the **Netlify** URL, such as `https://your-app.netlify.app/api/auth/google/callback` (if OAuth is configured)
 - [ ] Admin panel loads at `/admin/users` after login
 
 ## Free Tier Limitations

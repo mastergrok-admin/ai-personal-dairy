@@ -105,6 +105,7 @@ async function main() {
     where: { roleId: adminRole.id },
   });
 
+  const adminEmail = process.env.ADMIN_SEED_EMAIL || "admin@diary.app";
   const password = seedPassword("ADMIN_SEED_PASSWORD", "Admin@123456");
   if (existingAdmin) {
     console.log("Admin user already exists, skipping");
@@ -115,7 +116,7 @@ async function main() {
 
     const admin = await prisma.user.create({
       data: {
-        email: "admin@diary.app",
+        email: adminEmail,
         name: "Admin",
         passwordHash,
         provider: "local",
@@ -126,7 +127,7 @@ async function main() {
       data: { userId: admin.id, roleId: adminRole.id },
     });
 
-    console.log(`Created admin user: admin@diary.app`);
+    console.log("Created admin user");
   }
 
   // Create default user if none exists (in production, only when USER_SEED_PASSWORD is set)

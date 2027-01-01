@@ -4,6 +4,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { RegisterForm } from "@/components/features/auth/RegisterForm";
 import { OAuthButtons } from "@/components/features/auth/OAuthButtons";
 import { AuroraText } from "@/components/ui/aurora-text";
+import { LoadingScreen } from "@/components/ui/loading-screen";
 import { isNativeApp } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +15,7 @@ function RegisterPage() {
   const inviteToken = searchParams.get("invite") || undefined;
   const inviteEmail = searchParams.get("email") || undefined;
 
-  if (isLoading) return null;
+  if (isLoading) return <LoadingScreen />;
   if (isAuthenticated) return <Navigate to="/dashboard" replace />;
 
   return (

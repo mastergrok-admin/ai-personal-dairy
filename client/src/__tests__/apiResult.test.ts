@@ -45,4 +45,30 @@ describe("apiResult", () => {
     expect(await apiResult("/goals")).toEqual({ success: true, data: "ok" });
     expect(fetchMock.mock.calls[1][0]).toContain("/auth/refresh");
   });
+
+  describe("while the server wakes up", () => {
+    async function callAfterGatewayError(method: string) {
+      vi.useFakeTimers();
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(new Response("<html>", { status: 504 }))
+        .mockResolvedValue(respond(200, { success: true, data: "ok" }));
+      vi.stubGlobal("fetch", fetchMock);
+      const pending = apiResult("/goals", { method });
+      await vi.runAllTimersAsync();
+      const result = await pending;
+      vi.useRealTimers();
+      return { result, calls: fetchMock.mock.calls.length };
+    }
+
+    it("repeats reads", async () => {
+      expect(await callAfterGatewayError("GET")).toEqual({ result: { success: true, data: "ok" }, calls: 2 });
+    });
+
+    it("never repeats writes", async () => {
+      const { result, calls } = await callAfterGatewayError("POST");
+      expect(result.success).toBe(false);
+      expect(calls).toBe(1);
+    });
+  });
 });

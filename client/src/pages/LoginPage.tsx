@@ -5,6 +5,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { LoginForm } from "@/components/features/auth/LoginForm";
 import { OAuthButtons } from "@/components/features/auth/OAuthButtons";
 import { AuroraText } from "@/components/ui/aurora-text";
+import { LoadingScreen } from "@/components/ui/loading-screen";
 import { isNativeApp } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
@@ -21,7 +22,7 @@ function LoginPage() {
       toast.success("Email verified! You can now sign in.");
   }, [searchParams]);
 
-  if (isLoading) return null;
+  if (isLoading) return <LoadingScreen />;
   if (isAuthenticated) return <Navigate to="/dashboard" replace />;
 
   return (

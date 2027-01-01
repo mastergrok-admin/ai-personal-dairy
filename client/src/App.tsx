@@ -8,10 +8,13 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import EmailLinkPage from "./pages/EmailLinkPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import { ProtectedRoute } from "./components/features/auth/ProtectedRoute";
 
 // Signed-in pages load on demand
 const OverviewPage = lazy(() => import("./pages/OverviewPage"));
+const AccountPage = lazy(() => import("./pages/AccountPage"));
 const FamilyPage = lazy(() => import("./pages/finance/FamilyPage"));
 const RemindersPage = lazy(() => import("./pages/finance/RemindersPage"));
 const BankAccountsPage = lazy(() => import("./pages/finance/BankAccountsPage"));
@@ -49,6 +52,8 @@ function App() {
         <Route index element={<HomePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="auth/reset-password" element={<ResetPasswordPage />} />
         <Route path="auth/callback" element={<AuthCallbackPage />} />
         <Route path="auth/verify-email" element={<EmailLinkPage endpoint="/auth/verify-email" />} />
         <Route path="auth/invite" element={<EmailLinkPage endpoint="/invites/accept" />} />
@@ -64,6 +69,7 @@ function App() {
       >
         <Route path="overview" element={<OverviewPage />} />
         <Route path="dashboard" element={<Navigate to="/overview" replace />} />
+        <Route path="account" element={<AccountPage />} />
         <Route path="bank-accounts" element={<BankAccountsPage />} />
         <Route path="family" element={<FamilyPage />} />
         <Route path="invites" element={<InvitePage />} />

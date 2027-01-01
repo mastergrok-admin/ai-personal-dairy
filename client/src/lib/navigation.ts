@@ -4,6 +4,7 @@ import {
   Calculator,
   CalendarDays,
   Car,
+  CircleUser,
   Coins,
   CreditCard,
   FileText,
@@ -91,6 +92,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/documents", label: "Documents", icon: FileText },
       { to: "/reminders", label: "Reminders", icon: Bell },
       { to: "/invites", label: "Invites", icon: Mail },
+      { to: "/account", label: "Account", icon: CircleUser },
     ],
   },
 ];

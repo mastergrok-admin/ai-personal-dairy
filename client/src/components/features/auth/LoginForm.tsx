@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import toast from "react-hot-toast";
@@ -42,9 +43,14 @@ function LoginForm() {
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-slate-300">
-          Password
-        </label>
+        <div className="flex items-center justify-between">
+          <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-slate-300">
+            Password
+          </label>
+          <Link to="/forgot-password" className="text-sm text-blue-600 hover:text-blue-500 dark:text-ocean-accent">
+            Forgot password?
+          </Link>
+        </div>
         <input
           id="password"
           type="password"

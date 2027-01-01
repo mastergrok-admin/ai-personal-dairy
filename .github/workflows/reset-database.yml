@@ -1,0 +1,73 @@
+name: Reset database
+
+# Deletes ALL production data, then recreates the tables, roles and admin user.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "This permanently deletes every user and all their data. Type: DELETE ALL DATA"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reset-database
+
+jobs:
+  reset:
+    name: Reset production database
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      NODE_ENV: production
+      DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+      ADMIN_SEED_PASSWORD: ${{ secrets.ADMIN_SEED_PASSWORD }}
+      ADMIN_SEED_EMAIL: ${{ secrets.ADMIN_SEED_EMAIL }}
+
+    steps:
+      - name: Check the request
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          fail() { echo "::error::$1 Nothing was changed."; exit 1; }
+          [ "$CONFIRM" = "DELETE ALL DATA" ] || fail "The confirmation text did not match."
+          [ "$GITHUB_REF" = "refs/heads/main" ] || fail "Run this from the main branch."
+          [ -n "$DATABASE_URL" ] || fail "The PRODUCTION_DATABASE_URL secret is not set."
+          [ "${#ADMIN_SEED_PASSWORD}" -ge 12 ] || fail "ADMIN_SEED_PASSWORD must have at least 12 characters."
+          [ "$ADMIN_SEED_PASSWORD" != "Admin@123456" ] || fail "ADMIN_SEED_PASSWORD is the published default."
+          # Logs of a public repository are public, and Prisma prints the host
+          host="${DATABASE_URL#*@}"; host="${host%%[:/]*}"
+          echo "::add-mask::$host"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prod=false
+
+      - name: Generate Prisma client
+        run: pnpm --filter @diary/server run db:generate
+
+      - name: Delete everything and recreate the tables
+        run: pnpm --filter @diary/server exec prisma db push --force-reset --skip-generate
+
+      - name: Create roles and the admin user
+        run: pnpm --filter @diary/server run db:seed
+
+      - name: Check the result
+        run: |
+          users=$(psql "${DATABASE_URL%%\?*}" -Atc 'SELECT count(*) FROM "User"')
+          roles=$(psql "${DATABASE_URL%%\?*}" -Atc 'SELECT count(*) FROM "Role"')
+          echo "Users: $users, roles: $roles" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$users" = "1" ] && [ "$roles" -ge 4 ]

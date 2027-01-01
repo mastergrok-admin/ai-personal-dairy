@@ -48,6 +48,7 @@ ai-personal-dairy/
 │   │   │   ├── HomePage.tsx
 │   │   │   ├── LoginPage.tsx
 │   │   │   ├── RegisterPage.tsx
+│   │   │   ├── ForgotPasswordPage.tsx, ResetPasswordPage.tsx, AccountPage.tsx
 │   │   │   ├── AuthCallbackPage.tsx # OAuth redirect handler
 │   │   │   ├── DashboardPage.tsx
 │   │   │   └── NotFoundPage.tsx
@@ -182,6 +183,7 @@ ai-personal-dairy/
 | **Permission** | id, name (dot notation), description?, module | Fine-grained permission (e.g. `diary.create`) |
 | **UserRole** | userId, roleId | Many-to-many join (users can have multiple roles) |
 | **RolePermission** | roleId, permissionId | Many-to-many join (roles can have many permissions) |
+| **PasswordReset** | userId, tokenHash, expiresAt, createdAt | One live password reset per user; only the token's SHA-256 hash is stored |
 | **RefreshToken** | id, token, userId, expiresAt | JWT refresh token for session rotation |
 | **Invite** | id, email, token, roleId?, invitedById, status (pending/accepted/expired), expiresAt | User/admin invite with optional role pre-assignment |
 | **AppSetting** | key, value | Key-value store for app-level feature flags |
@@ -242,6 +244,8 @@ Permissions are grouped by module: `diary`, `user`, `role`, `permission`, `finan
 |-------|------|----------|---------|
 | Access token | JWT (HS256) | 15 min | httpOnly cookie `access_token` |
 | Refresh token | Crypto random (64 bytes) | 7 days | httpOnly cookie + database |
+
+In production the browser calls `/api` on the Netlify domain, and Netlify forwards it to the server (`netlify.toml`). The cookies are `SameSite=Lax`, so calling the server's own domain from the website would drop them. The client repeats reads and sign-in on 502/503/504 while the free server wakes.
 
 ### Auth Flows
 
@@ -328,6 +332,9 @@ main.tsx
 | GET | `/microsoft/callback` | No | Microsoft OAuth callback |
 | GET | `/verify-email?token=xxx` | No | Verify email address, redirect to login |
 | POST | `/resend-verification` | Yes | Resend verification email (rate-limited) |
+| POST | `/change-password` | Yes | Change password (body: `currentPassword`, `newPassword`). Signs out all other sessions |
+| POST | `/forgot-password` | No | Email a reset link (body: `email`). Same response whether or not the account exists; 501 if SMTP is not configured |
+| POST | `/reset-password` | No | Set a new password (body: `token`, `newPassword`). Link works once, for 1 hour |
 
 ### User Management — `/api/users/`
 
@@ -772,6 +779,7 @@ Turborepo ensures `@diary/shared` is built before the dependent packages.
 | `MICROSOFT_CLIENT_ID` | `` | Microsoft OAuth client ID (optional) |
 | `MICROSOFT_CLIENT_SECRET` | `` | Microsoft OAuth client secret (optional) |
 | `MICROSOFT_CALLBACK_URL` | `http://localhost:4000/api/auth/microsoft/callback` | Microsoft OAuth redirect URI |
+| `ADMIN_SEED_EMAIL` | `admin@diary.app` | Email of the seeded admin. Use a real inbox so "Forgot password" works |
 | `ADMIN_SEED_PASSWORD` | `Admin@123456` (development only) | Initial admin password. In production the admin is not created unless this is set |
 | `USER_SEED_PASSWORD` | `User@123456` (development only) | Password for the seeded `user@diary.app`. In production that user is not created unless this is set |
 | `SMTP_HOST` | `` | SMTP server hostname (e.g., `smtp.gmail.com`). If empty, emails log to console. |
@@ -804,6 +812,7 @@ The app serves the built client from `https://localhost` inside a WebView. `Capa
 | **CI** | `.github/workflows/ci.yml` | Push/PR to `main`, `develop` | Lint, spell check, type-check, build, test (parallel build+test after quality) |
 | **Development** | `.github/workflows/dev.yml` | Push to feature branches, PR to `develop` | Lint, type-check, test (fast feedback) |
 | **Android APK** | `.github/workflows/android.yml` | Client changes on `main`, Android changes in PRs, manual | Builds a release APK and uploads it as an artifact |
+| **Reset database** | `.github/workflows/reset-database.yml` | Manual, typed confirmation | Deletes all production data and recreates tables, roles and admin |
 | **Deploy** | `.github/workflows/deploy.yml` | Manual (`workflow_dispatch`) | Deploy to QA/STG/PROD by commit SHA. Full quality gate. Release tag for PROD. |
 
 ### Deployment Environments
