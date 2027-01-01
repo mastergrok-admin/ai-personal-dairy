@@ -12,3 +12,11 @@ describe("GET /api/health", () => {
     expect(res.body.data.timestamp).toBeDefined();
   });
 });
+
+describe("GET /api/health/db", () => {
+  it("confirms the database answers", async () => {
+    const res = await request(app).get("/api/health/db");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ success: true, data: { status: "ok" } });
+  });
+});

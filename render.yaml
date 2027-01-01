@@ -12,10 +12,10 @@ services:
         value: production
       - key: CLIENT_URL
         sync: false
+      # Set by hand in the dashboard, so that syncing this file can't switch the server
+      # back to Render's own database, which expires after 30 days on the free plan
       - key: DATABASE_URL
-        fromDatabase:
-          name: ai-diary-db
-          property: connectionString
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: ADMIN_SEED_PASSWORD
@@ -33,6 +33,8 @@ services:
       - key: SMTP_FROM
         sync: false
 
+# Kept until the move to Supabase is done. Then delete the database in the dashboard
+# and remove this block.
 databases:
   - name: ai-diary-db
     plan: free

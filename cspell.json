@@ -164,7 +164,13 @@
     "recognises",
     "spreadsheetml",
     "tesseract",
-    "traineddata"
+    "traineddata",
+    "pooler",
+    "rowsecurity",
+    "schemaname",
+    "supabase",
+    "tablename",
+    "tableowner"
   ],
   "ignorePaths": [
     "node_modules",

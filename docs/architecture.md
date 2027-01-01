@@ -599,6 +599,7 @@ Each person who opted in gets at most one email a day, listing calendar items du
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/` | No | Health check |
+| GET | `/db` | No | Also reads from the database |
 
 ### Insurance — /api/insurance/
 
@@ -876,6 +877,8 @@ When the client starts, it calls `/auth/me` and, if the 15-minute access token h
 | **CI** | `.github/workflows/ci.yml` | Push/PR to `main`, `develop` | Lint, spell check, type-check, build, test (parallel build+test after quality) |
 | **Development** | `.github/workflows/dev.yml` | Push to feature branches, PR to `develop` | Lint, type-check, test (fast feedback) |
 | **Android APK** | `.github/workflows/android.yml` | Client changes on `main`, Android changes in PRs, manual | Builds a release APK and uploads it as an artifact |
+| **Copy database** | `.github/workflows/copy-database.yml` | Manual, typed confirmation | Copies all data to a new, empty database |
+| **Keep database awake** | `.github/workflows/keep-database-awake.yml` | Every 2 days | Reads from the database so a free project isn't paused |
 | **Reset database** | `.github/workflows/reset-database.yml` | Manual, typed confirmation | Deletes all production data and recreates tables, roles and admin |
 | **Deploy** | `.github/workflows/deploy.yml` | Manual (`workflow_dispatch`) | Deploy to QA/STG/PROD by commit SHA. Full quality gate. Release tag for PROD. |
 
