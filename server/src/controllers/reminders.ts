@@ -4,6 +4,7 @@ import * as reminderEmails from "../services/reminderEmails.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { NotFoundError } from "../utils/errors.js";
 import type { AuthenticatedRequest } from "../middleware/authenticate.js";
+import type { HouseholdRequest } from "../middleware/household.js";
 import { getParam } from "../utils/params.js";
 import { dateString } from "../utils/validation.js";
 
@@ -83,12 +84,12 @@ const emailSettingsSchema = z.object({
 });
 
 export const getEmailSettings = asyncHandler(async (req, res) => {
-  const userId = (req as AuthenticatedRequest).userId;
+  const userId = (req as HouseholdRequest).actorId;
   res.json({ success: true, data: await reminderEmails.getEmailSettings(userId) });
 });
 
 export const updateEmailSettings = asyncHandler(async (req, res) => {
-  const userId = (req as AuthenticatedRequest).userId;
+  const userId = (req as HouseholdRequest).actorId;
   const data = emailSettingsSchema.parse(req.body);
   res.json({ success: true, data: await reminderEmails.updateEmailSettings(userId, data) });
 });

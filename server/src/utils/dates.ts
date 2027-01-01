@@ -7,6 +7,11 @@ export function startOfDay(date: Date = new Date()): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 }
 
+/** Today's date in India, as UTC midnight like every stored date. */
+export function todayInIndia(now: Date = new Date()): Date {
+  return startOfDay(new Date(now.getTime() + 5.5 * 60 * 60 * 1000));
+}
+
 /** Whole calendar days from `from` to `to` (negative when `to` is in the past). */
 export function daysBetween(from: Date, to: Date): number {
   return Math.round((startOfDay(to).getTime() - startOfDay(from).getTime()) / DAY_MS);

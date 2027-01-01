@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { env } from "../config/env.js";
-import { welcomeEmailHtml, verificationEmailHtml, inviteEmailHtml, passwordResetEmailHtml, reminderEmailHtml } from "../templates/email.js";
+import { welcomeEmailHtml, verificationEmailHtml, householdInviteEmailHtml, inviteEmailHtml, passwordResetEmailHtml, reminderEmailHtml } from "../templates/email.js";
 
 function createTransport() {
   if (!env.SMTP_HOST) {
@@ -61,6 +61,16 @@ export async function sendPasswordResetEmail(
 ): Promise<void> {
   const resetUrl = `${env.CLIENT_URL}/auth/reset-password?token=${token}`;
   await sendMail(user.email, "Reset your FinDiary password", passwordResetEmailHtml(user.name, resetUrl));
+}
+
+export async function sendHouseholdInviteEmail(
+  ownerName: string,
+  email: string,
+  link: string,
+  role: "editor" | "viewer",
+): Promise<void> {
+  const subject = `${ownerName.replace(/\s+/g, " ")} shared their finances with you`;
+  await sendMail(email, subject, householdInviteEmailHtml(ownerName, link, role));
 }
 
 export async function sendInviteEmail(

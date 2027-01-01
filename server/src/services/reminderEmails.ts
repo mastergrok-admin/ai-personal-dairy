@@ -103,6 +103,7 @@ export async function sendDueReminders(now = new Date()) {
       emailRemindersEnabled: true,
       AND: [{ OR: [{ emailVerified: true }, { provider: { not: "local" } }] }, notYetToday],
     },
+    include: { householdMembership: true },
   });
 
   const result = { sent: 0, nothingDue: 0, failed: 0 };
@@ -115,7 +116,8 @@ export async function sendDueReminders(now = new Date()) {
     if (claim.count === 0) continue;
 
     try {
-      const items = await getItemsToAnnounce(user.id, today, user.reminderDaysBefore, user.remindersEmailedOn);
+      const financesOf = user.householdMembership?.ownerId ?? user.id;
+      const items = await getItemsToAnnounce(financesOf, today, user.reminderDaysBefore, user.remindersEmailedOn);
       if (items.length === 0) {
         result.nothingDue++;
         continue;

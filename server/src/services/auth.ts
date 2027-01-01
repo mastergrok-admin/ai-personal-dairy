@@ -112,6 +112,7 @@ export async function getUserWithRolesAndPermissions(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
+      householdMembership: { include: { owner: { select: { name: true } } } },
       roles: {
         include: {
           role: {
@@ -136,12 +137,16 @@ export async function getUserWithRolesAndPermissions(userId: string) {
   ];
 
   // The verification token must only reach the user by email
-  const { passwordHash: _passwordHash, verificationToken: _token, roles: _roles, ...userData } = user;
+  const { passwordHash: _passwordHash, verificationToken: _token, roles: _roles, householdMembership, ...userData } = user;
 
   return {
     user: userData,
     roles: roles.map(({ permissions: _p, ...role }) => role),
     permissions,
+    household: householdMembership && {
+      role: householdMembership.role,
+      ownerName: householdMembership.owner.name,
+    },
   };
 }
 

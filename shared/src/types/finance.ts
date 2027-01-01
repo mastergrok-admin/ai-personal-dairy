@@ -162,6 +162,7 @@ export interface ExpenseResponse {
   amount: string          // paise
   date: string
   description: string | null
+  addedBy?: { id: string; name: string } | null
   createdAt: string
   updatedAt: string
 }
@@ -1067,4 +1068,55 @@ export const CALENDAR_EVENT_LABELS: Record<CalendarEventType, string> = {
   vehicle: 'Vehicle',
   document: 'Document',
   lending: 'Lending',
+}
+
+// ── Shared family access ───────────────────────────────────────────────────
+
+export type HouseholdRole = 'owner' | 'editor' | 'viewer'
+
+export interface HouseholdPerson {
+  userId: string
+  name: string
+  email: string
+  role: HouseholdRole
+}
+
+export interface HouseholdResponse {
+  /** Your own role */
+  role: HouseholdRole
+  people: HouseholdPerson[]   // owner first
+  invites: Array<{ id: string; email: string; role: Exclude<HouseholdRole, 'owner'>; expiresAt: string }>
+}
+
+// ── Repeating entries ──────────────────────────────────────────────────────
+
+export type RecurringKind = 'expense' | 'income' | 'sip'
+
+export interface RecurringEntryResponse {
+  id: string
+  familyMemberId: string
+  familyMember?: { name: string; relationship: Relationship }
+  kind: RecurringKind
+  expenseCategory: ExpenseCategory | null
+  incomeSource: IncomeSource | null
+  fundId: string | null
+  fund?: { fundName: string } | null
+  amount: number          // paise
+  description: string | null
+  everyMonths: number
+  nextDate: string
+  endDate: string | null
+  isActive: boolean       // false when paused
+}
+
+// ── Budget alerts ──────────────────────────────────────────────────────────
+
+export interface BudgetAlert {
+  category: ExpenseCategory
+  label: string
+  budgeted: number        // paise
+  actual: number          // paise
+  percent: number
+  level: 'near' | 'over'
+  daysLeft: number        // after today, in this month
 }

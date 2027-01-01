@@ -1,12 +1,12 @@
 import { prisma } from "../models/prisma.js";
 import type { ExpenseCategory } from "@prisma/client";
-import { EXPENSE_CATEGORY_LABELS } from "@diary/shared";
-import { getFiscalYear } from "../utils/dates.js";
+import { EXPENSE_CATEGORY_LABELS, type BudgetAlert } from "@diary/shared";
+import { getFiscalYear, todayInIndia } from "../utils/dates.js";
 
 function getMonthRange(month: number, year: number): { start: Date; end: Date } {
   return {
-    start: new Date(year, month - 1, 1),
-    end: new Date(year, month, 0, 23, 59, 59), // last day of month
+    start: new Date(Date.UTC(year, month - 1, 1)),
+    end: new Date(Date.UTC(year, month, 1) - 1), // last moment of the month
   };
 }
 
@@ -186,4 +186,27 @@ export async function getEmergencyFundStatus(userId: string) {
       EMERGENCY_FUND_TARGET_MONTHS * avgMonthlyExpenses - emergencyFundBalance
     ),
   };
+}
+
+const ALERT_AT_PERCENT = 80;
+
+/** This month's categories that have used most or all of their budget, worst first. */
+export async function getBudgetAlerts(userId: string, today = todayInIndia()): Promise<BudgetAlert[]> {
+  const month = today.getUTCMonth() + 1;
+  const year = today.getUTCFullYear();
+  const { items } = await getBudgetVsActual(userId, month, year);
+  const daysLeft = new Date(Date.UTC(year, month, 0)).getUTCDate() - today.getUTCDate();
+  return items
+    .filter((i) => i.budgeted > 0)
+    .map(({ category, label, budgeted, actual }): BudgetAlert => ({
+      category,
+      label,
+      budgeted,
+      actual,
+      percent: Math.floor((actual / budgeted) * 100),
+      level: actual > budgeted ? "over" : "near",
+      daysLeft,
+    }))
+    .filter((a) => a.percent >= ALERT_AT_PERCENT)
+    .sort((a, b) => b.percent - a.percent);
 }

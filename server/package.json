@@ -25,6 +25,7 @@
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
+    "dejavu-fonts-ttf": "^2.37.3",
     "dotenv": "^16.4.7",
     "express": "^4.21.0",
     "helmet": "^8.0.0",
@@ -35,7 +36,9 @@
     "passport-google-oauth20": "^2.0.0",
     "passport-local": "^1.0.0",
     "passport-microsoft": "^2.1.0",
+    "pdfkit": "^0.22",
     "tsx": "^4.19.0",
+    "write-excel-file": "^4",
     "zod": "^3.24.0"
   },
   "devDependencies": {
@@ -51,6 +54,7 @@
     "@types/passport": "^1.0.17",
     "@types/passport-google-oauth20": "^2.0.17",
     "@types/passport-local": "^1.0.38",
+    "@types/pdfkit": "^0.17.7",
     "@types/supertest": "^7.2.0",
     "eslint": "^9.39.4",
     "globals": "^15.14.0",

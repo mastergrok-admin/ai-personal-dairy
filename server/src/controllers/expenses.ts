@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { z } from "zod";
 import * as expenseService from "../services/expenses.js";
 import type { AuthenticatedRequest } from "../middleware/authenticate.js";
+import type { HouseholdRequest } from "../middleware/household.js";
 import { getParam } from "../utils/params.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
@@ -46,7 +47,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
   const parsed = createSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.message });
-  const data = await expenseService.createExpense(userId, parsed.data);
+  const data = await expenseService.createExpense(userId, parsed.data, (req as HouseholdRequest).actorId);
   res.status(201).json({ success: true, data });
 });
 

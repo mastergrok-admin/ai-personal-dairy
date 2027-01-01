@@ -77,3 +77,7 @@ export const emergencyFund = asyncHandler(async (req: Request, res: Response) =>
     data: await svc.getEmergencyFundStatus((req as AuthenticatedRequest).userId),
   });
 });
+
+export const alerts = asyncHandler(async (req: Request, res: Response) => {
+  res.json({ success: true, data: await svc.getBudgetAlerts((req as AuthenticatedRequest).userId) });
+});
