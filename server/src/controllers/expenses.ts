@@ -17,6 +17,12 @@ const createSchema = z.object({
 
 const updateSchema = createSchema.partial().omit({ familyMemberId: true });
 
+const summaryQuery = z.object({
+  month: z.coerce.number().int().min(1).max(12),
+  year: z.coerce.number().int().min(2000).max(2100),
+  throughDay: z.coerce.number().int().min(1).max(31).optional(),
+});
+
 export const list = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
   const { month, year, category } = req.query as Record<string, string | undefined>;
@@ -31,9 +37,8 @@ export const list = asyncHandler(async (req: Request, res: Response) => {
 
 export const summary = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
-  const { month, year } = req.query as Record<string, string>;
-  if (!month || !year) return res.status(400).json({ success: false, error: "month and year required" });
-  const data = await expenseService.getExpenseSummary(userId, parseInt(month), parseInt(year));
+  const { month, year, throughDay } = summaryQuery.parse(req.query);
+  const data = await expenseService.getExpenseSummary(userId, month, year, throughDay);
   res.json({ success: true, data });
 });
 

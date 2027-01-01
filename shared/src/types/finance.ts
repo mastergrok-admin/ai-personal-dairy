@@ -166,6 +166,21 @@ export interface ExpenseResponse {
   updatedAt: string
 }
 
+export interface ExpenseMonthTotal {
+  month: number
+  year: number
+  totalPaise: number
+  byCategory: Partial<Record<ExpenseCategory, number>>  // paise
+}
+
+export interface ExpenseSummaryResponse extends ExpenseMonthTotal {
+  daily: number[]                // paise; index 0 is the 1st
+  /** Last month, cut off at `throughDay` when one was requested */
+  previous: ExpenseMonthTotal
+  /** Six full months, oldest first, ending with this one */
+  trend: ExpenseMonthTotal[]
+}
+
 export interface LendingRepaymentResponse {
   id: string
   amount: string          // paise

@@ -31,6 +31,7 @@ ai-personal-dairy/
 │   │   │   ├── features/
 │   │   │   │   ├── auth/            # LoginForm, RegisterForm, OAuthButtons, ProtectedRoute
 │   │   │   │   ├── dashboard/       # AssetAllocation, EmergencyFundCard
+│   │   │   │   ├── expenses/        # QuickAddExpense, CategoryRanking, ColumnChart
 │   │   │   │   └── admin/           # UserTable, RoleManager, PermissionManager
 │   │   │   ├── ui/                  # Primitive UI: command-palette, modal, page-kit, styles, skeleton, etc.
 │   │   │   └── layout/              # Header, Layout
@@ -448,7 +449,7 @@ Registering with an `inviteToken` requires a pending, unexpired invite sent to t
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/` | Yes | List expenses (`?month=`, `?year=`, `?category=`) |
-| GET | `/summary` | Yes | Monthly category totals (`?month=` and `?year=` required) |
+| GET | `/summary` | Yes | Month total, category totals and daily totals, with the previous month and a six-month trend (`?month=` and `?year=` required). `?throughDay=` limits the previous month to the same days, for a month in progress |
 | POST | `/` | Yes | Create expense |
 | PUT | `/:id` | Yes | Update expense |
 | DELETE | `/:id` | Yes | Soft delete |
@@ -779,7 +780,7 @@ Turborepo ensures `@diary/shared` is built before the dependent packages.
 | `MICROSOFT_CLIENT_ID` | `` | Microsoft OAuth client ID (optional) |
 | `MICROSOFT_CLIENT_SECRET` | `` | Microsoft OAuth client secret (optional) |
 | `MICROSOFT_CALLBACK_URL` | `http://localhost:4000/api/auth/microsoft/callback` | Microsoft OAuth redirect URI |
-| `ADMIN_SEED_EMAIL` | `admin@diary.app` | Email of the seeded admin. Use a real inbox so "Forgot password" works |
+| `ADMIN_SEED_EMAIL` | `admin@diary.app` | Email of the seeded admin, marked as verified. Use a real inbox so "Forgot password" works |
 | `ADMIN_SEED_PASSWORD` | `Admin@123456` (development only) | Initial admin password. In production the admin is not created unless this is set |
 | `USER_SEED_PASSWORD` | `User@123456` (development only) | Password for the seeded `user@diary.app`. In production that user is not created unless this is set |
 | `SMTP_HOST` | `` | SMTP server hostname (e.g., `smtp.gmail.com`). If empty, emails log to console. |

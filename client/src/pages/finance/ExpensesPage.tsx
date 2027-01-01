@@ -1,188 +1,239 @@
-import { useState, useEffect } from "react";
+import { useState, type FormEvent } from "react";
+import { ChevronLeft, ChevronRight, Receipt } from "lucide-react";
 import { Link } from "react-router-dom";
-import { api } from "@/services/api";
-import { formatINR, formatDate } from "@/utils/format";
 import toast from "react-hot-toast";
-import type { ApiResponse, FamilyMemberResponse, ExpenseResponse } from "@diary/shared";
-import { EXPENSE_CATEGORY_LABELS } from "@diary/shared";
+import {
+  EXPENSE_CATEGORY_LABELS,
+  type ExpenseCategory,
+  type ExpenseResponse,
+  type ExpenseSummaryResponse,
+  type FamilyMemberResponse,
+} from "@diary/shared";
+import { CategoryRanking } from "@/components/features/expenses/CategoryRanking";
+import { ColumnChart } from "@/components/features/expenses/ColumnChart";
+import { QuickAddExpense } from "@/components/features/expenses/QuickAddExpense";
 import { Modal } from "@/components/ui/modal";
-import { ShimmerButton } from "@/components/ui/shimmer-button";
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  EmptyState, Field, FormActions, PageHeader, PageSkeleton, RowActions, StatCard,
+} from "@/components/ui/page-kit";
+import { cardCls, formGridCls, inputCls, pageCls } from "@/components/ui/styles";
+import { useApiData } from "@/hooks/useApiData";
+import { apiResult } from "@/services/api";
+import { cn } from "@/lib/utils";
+import { dateInputToIso, formatDate, formatINR, monthLabel, todayInput, toRupeeInput } from "@/utils/format";
+import { EXPENSE_CATEGORIES, rankCategories } from "@/utils/expenses";
 
-const CATEGORIES = Object.keys(EXPENSE_CATEGORY_LABELS) as Array<keyof typeof EXPENSE_CATEGORY_LABELS>;
-
-interface FormState {
-  familyMemberId: string; category: string
-  amount: string; date: string; description: string
+function groupByDay(expenses: ExpenseResponse[]) {
+  const days = new Map<string, ExpenseResponse[]>();
+  for (const e of expenses) {
+    const day = e.date.slice(0, 10);
+    days.set(day, [...(days.get(day) ?? []), e]);
+  }
+  return [...days].map(([day, items]) => ({
+    day,
+    items,
+    total: items.reduce((s, e) => s + Number(e.amount), 0),
+  }));
 }
 
-const defaultForm = (): FormState => ({
-  familyMemberId: "", category: "groceries", amount: "",
-  date: new Date().toISOString().slice(0, 10), description: "",
-});
+export default function ExpensesPage() {
+  const today = todayInput();
+  const [thisYear, thisMonth, dayOfMonth] = today.split("-").map(Number);
+  const [{ month, year }, setPeriod] = useState({ month: thisMonth, year: thisYear });
+  const [category, setCategory] = useState<ExpenseCategory | null>(null);
+  const [editing, setEditing] = useState<ExpenseResponse | null>(null);
+  const [form, setForm] = useState({ category: "other" as ExpenseCategory, amount: "", date: "", description: "" });
+  const [saving, setSaving] = useState(false);
 
-function ExpensesPage() {
-  const now = new Date();
-  const [month, setMonth] = useState(now.getMonth() + 1);
-  const [year, setYear] = useState(now.getFullYear());
-  const [expenses, setExpenses] = useState<ExpenseResponse[]>([]);
-  const [members, setMembers] = useState<FamilyMemberResponse[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showAdd, setShowAdd] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormState>(defaultForm());
-  const [submitting, setSubmitting] = useState(false);
-  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
-
-  useEffect(() => { fetchData(); }, [month, year]);
-
-  async function fetchData() {
-    setLoading(true);
-    try {
-      const [expRes, memRes] = await Promise.all([
-        api.get<ApiResponse<ExpenseResponse[]>>(`/expenses?month=${month}&year=${year}`),
-        api.get<ApiResponse<FamilyMemberResponse[]>>("/family-members"),
-      ]);
-      setExpenses(expRes.data ?? []);
-      setMembers(memRes.data ?? []);
-    } catch { toast.error("Failed to load expenses"); }
-    finally { setLoading(false); }
-  }
-
-  function navigate(delta: number) {
-    let m = month + delta; let y = year;
-    if (m > 12) { m = 1; y++; } if (m < 1) { m = 12; y--; }
-    setMonth(m); setYear(y);
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const amount = parseFloat(form.amount);
-    if (isNaN(amount) || amount <= 0) { toast.error("Enter a valid amount"); return; }
-    setSubmitting(true);
-    try {
-      if (editingId) {
-        await api.put(`/expenses/${editingId}`, { category: form.category, amount, date: new Date(form.date).toISOString(), description: form.description || undefined });
-        toast.success("Updated");
-      } else {
-        await api.post("/expenses", { familyMemberId: form.familyMemberId, category: form.category, amount, date: new Date(form.date).toISOString(), description: form.description || undefined });
-        toast.success("Expense added");
-      }
-      setShowAdd(false); setEditingId(null); setForm(defaultForm());
-      await fetchData();
-    } catch { toast.error("Failed"); }
-    finally { setSubmitting(false); }
-  }
-
-  function startEdit(e: ExpenseResponse) {
-    setEditingId(e.id);
-    setForm({ familyMemberId: e.familyMemberId, category: e.category, amount: (Number(e.amount) / 100).toFixed(0), date: e.date.slice(0, 10), description: e.description ?? "" });
-    setShowAdd(true);
-  }
-
-  async function handleDelete() {
-    if (!deleteTargetId) return;
-    try { await api.delete(`/expenses/${deleteTargetId}`); toast.success("Removed"); setDeleteTargetId(null); await fetchData(); }
-    catch { toast.error("Failed"); }
-  }
-
-  const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  const totalPaise = expenses.reduce((s, e) => s + Number(e.amount), 0);
-
-  const inputCls = "w-full rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:border-ocean-accent";
-
-  if (loading) return (
-    <div className="max-w-4xl mx-auto sm:px-4 sm:py-6 space-y-4">
-      <Skeleton className="h-8 w-40" />
-      {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}
-    </div>
+  const isCurrent = month === thisMonth && year === thisYear;
+  const query = `month=${month}&year=${year}`;
+  const list = useApiData<ExpenseResponse[]>(`/expenses?${query}`);
+  const summary = useApiData<ExpenseSummaryResponse>(
+    `/expenses/summary?${query}${isCurrent ? `&throughDay=${dayOfMonth}` : ""}`,
   );
+  const members = useApiData<FamilyMemberResponse[]>("/family-members");
+
+  const reload = () => Promise.all([list.reload(), summary.reload()]);
+
+  function move(delta: number) {
+    const d = new Date(year, month - 1 + delta, 1);
+    setPeriod({ month: d.getMonth() + 1, year: d.getFullYear() });
+    setCategory(null);
+  }
+
+  function handleAdded(expense: ExpenseResponse) {
+    if (members.data?.length === 0) members.reload();
+    const [y, m] = expense.date.split("-").map(Number);
+    // Show the month it landed in, or refresh if that's already on screen
+    if (m === month && y === year) reload();
+    else setPeriod({ month: m, year: y });
+  }
+
+  function openEdit(e: ExpenseResponse) {
+    setEditing(e);
+    setForm({
+      category: e.category,
+      amount: toRupeeInput(Number(e.amount)),
+      date: e.date.slice(0, 10),
+      description: e.description ?? "",
+    });
+  }
+
+  async function handleEdit(e: FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    setSaving(true);
+    const res = await apiResult(`/expenses/${editing.id}`, {
+      method: "PUT",
+      body: JSON.stringify({ ...form, amount: Number(form.amount), date: dateInputToIso(form.date) }),
+    });
+    setSaving(false);
+    if (!res.success) return;
+    toast.success("Expense updated");
+    setEditing(null);
+    reload();
+  }
+
+  async function handleDelete(e: ExpenseResponse) {
+    if (!confirm(`Delete ${formatINR(Number(e.amount))} for ${EXPENSE_CATEGORY_LABELS[e.category]}?`)) return;
+    const res = await apiResult(`/expenses/${e.id}`, { method: "DELETE" });
+    if (res.success) reload();
+  }
+
+  const s = summary.data;
+  const ranking = s ? rankCategories(s, s.previous) : [];
+  const top = ranking[0];
+  const previousName = s ? monthLabel(s.previous.month, s.previous.year) : "";
+  const comparedTo = isCurrent ? `at this point in ${previousName}` : previousName;
+  const change = s ? s.totalPaise - s.previous.totalPaise : 0;
+  const daysCounted = isCurrent ? dayOfMonth : (s?.daily.length ?? 1);
+  const days = groupByDay((list.data ?? []).filter((e) => !category || e.category === category));
+  const navCls =
+    "rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-white dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5";
 
   return (
-    <div className="max-w-4xl mx-auto sm:px-4 sm:py-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate(-1)} className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">←</button>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{MONTH_NAMES[month - 1]} {year}</h1>
-          <button onClick={() => navigate(1)} className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">→</button>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link to="/expenses/import" className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Import statement</Link>
-          <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Total: {formatINR(totalPaise)}</span>
-          <ShimmerButton onClick={() => { setEditingId(null); setForm(defaultForm()); setShowAdd(true); }}>+ Add Expense</ShimmerButton>
-        </div>
+    <div className={pageCls}>
+      <PageHeader title="Expenses" description="Add what you spend each day and see where it goes.">
+        <Link to="/expenses/import" className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-white dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/5">
+          Import statement
+        </Link>
+      </PageHeader>
+
+      <QuickAddExpense members={members.data ?? []} frequentCategories={ranking.slice(0, 5).map((c) => c.category)} onAdded={handleAdded} />
+
+      <div className="flex items-center justify-center gap-3">
+        <button type="button" className={navCls} onClick={() => move(-1)} aria-label="Previous month"><ChevronLeft className="h-5 w-5" /></button>
+        <h2 aria-live="polite" className="min-w-40 text-center text-lg font-semibold text-slate-900 dark:text-white">{monthLabel(month, year, "long")}</h2>
+        <button type="button" className={navCls} onClick={() => move(1)} aria-label="Next month"><ChevronRight className="h-5 w-5" /></button>
       </div>
 
-      <Modal open={showAdd} onClose={() => { setShowAdd(false); setEditingId(null); }} title={editingId ? "Edit Expense" : "Add Expense"}>
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {!editingId && (
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Family Member <span className="text-red-400">*</span></label>
-              <select value={form.familyMemberId} onChange={(e) => setForm((f) => ({ ...f, familyMemberId: e.target.value }))} required className={inputCls}>
-                <option value="">Select…</option>
-                {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-              </select>
+      {list.loading || summary.loading ? (
+        <PageSkeleton />
+      ) : !s || s.totalPaise === 0 ? (
+        <EmptyState icon={Receipt} title="Nothing spent this month" text="Add your first expense above, or import a bank statement." />
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatCard
+              label="Spent this month"
+              value={formatINR(s.totalPaise)}
+              hint={
+                s.previous.totalPaise === 0
+                  ? undefined
+                  : `${formatINR(Math.abs(change))} ${change > 0 ? "more" : "less"} than ${comparedTo}`
+              }
+            />
+            {isCurrent && <StatCard label="Today" value={formatINR(s.daily[dayOfMonth - 1])} />}
+            <StatCard label="Average per day" value={formatINR(Math.round(s.totalPaise / daysCounted))} />
+            {top && (
+              <StatCard label="Most spent on" value={EXPENSE_CATEGORY_LABELS[top.category]} hint={`${formatINR(top.amount)}, ${Math.round(top.percent)}% of the total`} />
+            )}
+          </div>
+
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <section className={cn(cardCls, "p-2 sm:p-3")}>
+              <h2 className="px-3 pb-2 pt-2 font-semibold text-slate-900 dark:text-white">Where your money went</h2>
+              <CategoryRanking ranking={ranking} selected={category} onSelect={setCategory} comparedTo={comparedTo} />
+            </section>
+            <section className={cn(cardCls, "space-y-8 p-5")}>
+              <ColumnChart
+                title={category ? `${EXPENSE_CATEGORY_LABELS[category]}, last 6 months` : "Last 6 months"}
+                columns={s.trend.map((t) => ({
+                  label: monthLabel(t.month, t.year),
+                  tick: monthLabel(t.month, t.year).split(" ")[0],
+                  value: category ? (t.byCategory[category] ?? 0) : t.totalPaise,
+                  muted: t.month !== month || t.year !== year,
+                }))}
+              />
+              {!category && (
+                <ColumnChart
+                  title="Day by day"
+                  columns={s.daily.map((value, i) => ({
+                    label: `${i + 1} ${monthLabel(month, year)}`,
+                    tick: i === 0 || (i + 1) % 5 === 0 ? String(i + 1) : undefined,
+                    value,
+                  }))}
+                />
+              )}
+            </section>
+          </div>
+
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-semibold text-slate-900 dark:text-white">
+                {category ? EXPENSE_CATEGORY_LABELS[category] : "All expenses"}
+              </h2>
+              {category && (
+                <button type="button" onClick={() => setCategory(null)} className="text-sm font-medium text-blue-600 underline dark:text-ocean-accent">
+                  Show all categories
+                </button>
+              )}
             </div>
-          )}
-          <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Category</label>
-            <select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} className={inputCls}>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{EXPENSE_CATEGORY_LABELS[c]}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Amount (₹) <span className="text-red-400">*</span></label>
-            <input type="number" min="0" step="1" value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))} required className={inputCls} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Date</label>
-            <input type="date" value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} className={inputCls} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Description <span className="text-slate-400 text-xs">(optional)</span></label>
-            <input type="text" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className={inputCls} />
-          </div>
-          <div className="sm:col-span-2 flex justify-end gap-3 pt-2">
-            <button type="button" onClick={() => { setShowAdd(false); setEditingId(null); }} className="rounded-lg border border-slate-300 dark:border-white/10 px-4 py-2 text-sm text-slate-600 dark:text-slate-300">Cancel</button>
-            <ShimmerButton type="submit" disabled={submitting}>{submitting ? "Saving…" : editingId ? "Save" : "Add"}</ShimmerButton>
-          </div>
-        </form>
-      </Modal>
-
-      <Modal open={deleteTargetId !== null} onClose={() => setDeleteTargetId(null)} title="Remove Expense" description="Remove this expense entry?">
-        <div className="flex justify-end gap-3">
-          <button onClick={() => setDeleteTargetId(null)} className="rounded-lg border border-slate-300 dark:border-white/10 px-4 py-2 text-sm text-slate-600 dark:text-slate-300">Cancel</button>
-          <button onClick={handleDelete} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Remove</button>
-        </div>
-      </Modal>
-
-      {expenses.length === 0 && (
-        <div className="text-center py-16 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
-          <p className="text-slate-500 dark:text-slate-400 mb-2">No expenses for {MONTH_NAMES[month - 1]} {year}</p>
-          <ShimmerButton onClick={() => setShowAdd(true)}>Add Expense</ShimmerButton>
-        </div>
+            {days.map(({ day, items, total }) => (
+              <div key={day} className={cardCls}>
+                <div className="flex justify-between border-b border-slate-100 px-4 py-2 text-sm dark:border-slate-700">
+                  <h3 className="font-medium text-slate-700 dark:text-slate-200">{day === today ? "Today" : formatDate(day)}</h3>
+                  <span className="font-semibold tabular-nums text-slate-700 dark:text-slate-200">{formatINR(total)}</span>
+                </div>
+                <ul className="divide-y divide-slate-100 dark:divide-slate-700">
+                  {items.map((e) => (
+                    <li key={e.id} className="flex items-center gap-3 px-4 py-2.5">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-slate-900 dark:text-white">{EXPENSE_CATEGORY_LABELS[e.category]}</p>
+                        <p className="break-words text-xs text-slate-500 dark:text-slate-400">
+                          {[e.description, members.data && members.data.length > 1 && e.familyMember?.name].filter(Boolean).join(" · ")}
+                        </p>
+                      </div>
+                      <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatINR(e.amount)}</span>
+                      <RowActions name={`${EXPENSE_CATEGORY_LABELS[e.category]} ${formatINR(e.amount)}`} onEdit={() => openEdit(e)} onDelete={() => handleDelete(e)} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+        </>
       )}
 
-      <div className="space-y-2">
-        {expenses.map((expense) => (
-          <div key={expense.id} className="flex flex-col gap-3 rounded-xl sm:flex-row sm:items-center sm:justify-between border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-slate-900 dark:text-slate-100">{EXPENSE_CATEGORY_LABELS[expense.category]}</span>
-                <span className="text-xs text-slate-400">{expense.familyMember?.name}</span>
-              </div>
-              <p className="break-words text-xs text-slate-400 mt-0.5">{formatDate(expense.date)}{expense.description ? ` · ${expense.description}` : ""}</p>
-            </div>
-            <div className="flex shrink-0 items-center gap-3">
-              <span className="mr-auto font-bold sm:mr-0 text-slate-900 dark:text-slate-100">{formatINR(Number(expense.amount))}</span>
-              <button onClick={() => startEdit(expense)} className="text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300">Edit</button>
-              <button onClick={() => setDeleteTargetId(expense.id)} className="text-xs px-2.5 py-1 rounded-lg border border-red-300 dark:border-red-800 text-red-500">Delete</button>
-            </div>
-          </div>
-        ))}
-      </div>
+      <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit expense">
+        <form onSubmit={handleEdit} className={formGridCls}>
+          <Field label="Amount (₹)">
+            <input className={inputCls} type="number" min="0.01" step="0.01" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
+          </Field>
+          <Field label="Date">
+            <input className={inputCls} type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+          </Field>
+          <Field label="Category" className="sm:col-span-2">
+            <select className={inputCls} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ExpenseCategory })}>
+              {EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{EXPENSE_CATEGORY_LABELS[c]}</option>)}
+            </select>
+          </Field>
+          <Field label="Note" className="sm:col-span-2">
+            <input className={inputCls} maxLength={200} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          </Field>
+          <FormActions saving={saving} onCancel={() => setEditing(null)} />
+        </form>
+      </Modal>
     </div>
   );
 }
-
-export default ExpensesPage;
