@@ -11,6 +11,11 @@ import {
   Handshake,
   Landmark,
   LayoutDashboard,
+  LayoutGrid,
+  KeyRound,
+  Settings,
+  ShieldCheck,
+  Users2,
   Mail,
   PieChart,
   PiggyBank,
@@ -38,7 +43,7 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** Single source for the sidebar and the Ctrl+K palette. */
+/** Single source for the sidebar, the phone menu and the Ctrl+K palette. */
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: null,
@@ -95,4 +100,19 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/account", label: "Account", icon: CircleUser },
     ],
   },
+];
+
+/** Phone tab bar, either side of the Add button. Everything else is under More. */
+export const TAB_ITEMS: [NavItem, NavItem, NavItem, NavItem] = [
+  { to: "/overview", label: "Home", icon: LayoutDashboard },
+  { to: "/expenses", label: "Expenses", icon: ShoppingCart },
+  { to: "/calendar", label: "Calendar", icon: CalendarDays },
+  { to: "/more", label: "More", icon: LayoutGrid },
+];
+
+export const ADMIN_NAV_ITEMS: Array<NavItem & { permission: string }> = [
+  { to: "/admin/users", label: "Users", permission: "user.read", icon: Users2 },
+  { to: "/admin/roles", label: "Roles", permission: "role.read", icon: ShieldCheck },
+  { to: "/admin/permissions", label: "Permissions", permission: "permission.read", icon: KeyRound },
+  { to: "/admin/settings", label: "Settings", permission: "admin.settings.read", icon: Settings },
 ];

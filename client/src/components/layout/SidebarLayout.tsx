@@ -1,13 +1,17 @@
 import { Suspense, useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
-import { Menu, Search, Sun, Moon } from "lucide-react";
+import { ChevronLeft, Search, Sun, Moon } from "lucide-react";
 import Sidebar from "./Sidebar";
+import { TabBar } from "./TabBar";
+import { AddExpenseSheet } from "@/components/features/expenses/AddExpenseSheet";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
+import { AppLockOffer } from "@/components/features/auth/AppLockOffer";
 import { VerificationBanner } from "@/components/features/auth/VerificationBanner";
 import { CommandPalette } from "@/components/ui/command-palette";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TAB_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 function greeting() {
@@ -18,7 +22,12 @@ function greeting() {
 }
 
 function SidebarLayout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  // Bumped after adding from the tab bar, so whatever is on screen reloads
+  const [dataVersion, setDataVersion] = useState(0);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isTab = TAB_ITEMS.some((t) => t.to === location.pathname);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     return localStorage.getItem("sidebarCollapsed") === "true";
   });
@@ -26,6 +35,17 @@ function SidebarLayout() {
   const { user } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const showVerificationBanner = user && !user.emailVerified;
+
+  // Each screen starts at the top, as it would in an app
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  function goBack() {
+    // "default" means this screen was opened directly, so there is nothing to go back to
+    if (location.key === "default") navigate("/more");
+    else navigate(-1);
+  }
 
   function toggleCollapse() {
     setSidebarCollapsed((prev) => {
@@ -49,10 +69,7 @@ function SidebarLayout() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-ocean-900">
       <Sidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        // The phone menu always shows labels, whatever was chosen on a desktop
-        isCollapsed={sidebarCollapsed && !sidebarOpen}
+        isCollapsed={sidebarCollapsed}
         onToggleCollapse={toggleCollapse}
       />
 
@@ -63,19 +80,23 @@ function SidebarLayout() {
         {/* Top bar */}
         <header
           className={cn(
-            "sticky top-0 z-30 flex items-center justify-between px-4 py-3 lg:px-6",
-            "border-b border-slate-200 bg-white dark:border-white/10 dark:bg-ocean-900/80",
-            "backdrop-blur-sm"
+            "sticky top-0 z-30 flex items-center justify-between px-4 pb-2 pt-[calc(0.5rem+var(--safe-top))] lg:px-6 lg:py-3",
+            "border-b border-slate-200 bg-white dark:border-white/10 dark:bg-ocean-900"
           )}
         >
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="rounded-md p-2.5 text-slate-500 hover:bg-slate-100 dark:text-white/50 dark:hover:bg-white/5 lg:hidden"
-              aria-label="Open menu"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
+            {isTab ? (
+              <span className="text-lg font-bold text-slate-900 dark:text-white lg:hidden">FinDiary</span>
+            ) : (
+              <button
+                type="button"
+                onClick={goBack}
+                className="-ml-2 flex items-center gap-1 rounded-md p-2 font-medium text-blue-700 active:opacity-60 dark:text-ocean-accent lg:hidden"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                Back
+              </button>
+            )}
             <div className="hidden lg:block">
               <span className="text-sm font-medium text-slate-500 dark:text-white/40">
                 {greeting()},{" "}
@@ -110,7 +131,7 @@ function SidebarLayout() {
 
             <button
               onClick={toggleTheme}
-              className="rounded-md p-2.5 text-slate-500 hover:bg-slate-100 dark:text-white/50 dark:hover:bg-white/5"
+              className="rounded-md p-2.5 text-slate-500 hover:bg-slate-100 dark:text-white/50 dark:hover:bg-white/5 max-lg:hidden"
               title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             >
               {theme === "dark" ? (
@@ -123,16 +144,33 @@ function SidebarLayout() {
         </header>
 
         {/* Page content */}
-        <main className="p-4 lg:p-6">
-          {showVerificationBanner && <VerificationBanner />}
+        <main className="p-4 pb-[calc(var(--tab-bar)+var(--safe-bottom)+1.5rem)] lg:p-6">
+          {showVerificationBanner && (
+            // Phones have no room to repeat it on every screen
+            <div className={cn(location.pathname !== "/overview" && "max-lg:hidden")}>
+              <VerificationBanner />
+            </div>
+          )}
           <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
-            <Outlet />
+            <div key={`${location.pathname}:${dataVersion}`} className="animate-page-in">
+              <Outlet />
+            </div>
           </Suspense>
         </main>
       </div>
 
+      <TabBar onAdd={() => setAddOpen(true)} />
+      <AddExpenseSheet
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        onAdded={() => {
+          setAddOpen(false);
+          setDataVersion((v) => v + 1);
+        }}
+      />
+      <AppLockOffer />
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
-      <Toaster position="top-right" />
+      <Toaster position="top-right" containerStyle={{ top: "calc(1rem + var(--safe-top))" }} />
     </div>
   );
 }

@@ -177,7 +177,7 @@ export default function DocumentsPage() {
         </>
       )}
 
-      <Modal open={open} onClose={() => setOpen(false)} title={editing ? "Edit document" : "Add document"} className="max-w-lg">
+      <Modal open={open} onClose={() => setOpen(false)} title={editing ? "Edit document" : "Add document"} className="sm:max-w-lg">
         <form onSubmit={handleSubmit} className={formGridCls}>
           <Field label="Type">
             <select className={inputCls} disabled={!!editing} value={form.documentType} onChange={(e) => set({ documentType: e.target.value as DocumentType })}>

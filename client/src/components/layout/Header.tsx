@@ -11,7 +11,7 @@ function Header() {
   };
 
   return (
-    <header className="border-b border-slate-200 bg-white dark:border-white/10 dark:bg-ocean-900">
+    <header className="pt-[var(--safe-top)] border-b border-slate-200 bg-white dark:border-white/10 dark:bg-ocean-900">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <Link to="/" className="text-xl font-bold text-slate-900 dark:text-white">
           FinDiary

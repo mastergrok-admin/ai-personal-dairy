@@ -4,6 +4,10 @@
 
 @layer base {
   :root {
+    /* Space taken by the status bar and gesture bar when the page draws behind them */
+    --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --tab-bar: 4rem;
     --background: 240 10% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
@@ -87,5 +91,30 @@
     align-items: center;
     justify-content: center;
     min-width: 2.5rem;
+  }
+}
+
+@media (pointer: coarse) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Menus and buttons shouldn't select like text on a long press */
+  nav,
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* Give the space to the form while the keyboard is open */
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="date"], [type="month"]), textarea):focus) .tab-bar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
   }
 }

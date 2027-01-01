@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import SidebarLayout from "@/components/layout/SidebarLayout";
 
@@ -10,16 +10,30 @@ vi.mock("@/hooks/useAuth", () => ({
     logout: vi.fn(),
   }),
 }));
+vi.mock("@/hooks/useAppLock", () => ({
+  useAppLock: () => ({ available: false, enabled: false, name: "fingerprint" }),
+}));
+vi.mock("@/services/api", () => ({
+  api: {},
+  apiResult: async (endpoint: string) =>
+    endpoint === "/family-members" ? { success: true, data: [] } : { success: false, error: "none" },
+}));
 vi.mock("@/hooks/useTheme", () => ({ useTheme: () => ({ theme: "light", toggleTheme: vi.fn() }) }));
 
 beforeEach(() => localStorage.setItem("sidebarCollapsed", "true"));
 
 describe("SidebarLayout on a phone", () => {
-  it("shows menu labels even when the desktop sidebar was collapsed", () => {
-    render(<MemoryRouter><SidebarLayout /></MemoryRouter>);
-    expect(screen.queryByText("Loans")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
-    expect(screen.getByText("Loans")).toBeTruthy();
+  it("has a tab bar, with Add opening the expense sheet", async () => {
+    render(<MemoryRouter initialEntries={["/overview"]}><SidebarLayout /></MemoryRouter>);
+    const tabs = within(screen.getByRole("navigation", { name: "Main" }));
+    expect(tabs.getAllByRole("link").map((l) => l.textContent)).toEqual(["Home", "Expenses", "Calendar", "More"]);
+    fireEvent.click(tabs.getByRole("button", { name: "Add expense" }));
+    expect(await screen.findByLabelText("Amount (₹)")).toBeTruthy();
+  });
+
+  it("offers Back on screens that aren't tabs", () => {
+    render(<MemoryRouter initialEntries={["/loans"]}><SidebarLayout /></MemoryRouter>);
+    expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
   });
 
   it("opens search ready for typing", () => {

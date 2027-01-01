@@ -180,7 +180,7 @@ export default function SalarySlipsPage() {
         </>
       )}
 
-      <Modal open={open} onClose={() => setOpen(false)} title={editing ? "Edit salary slip" : "Add salary slip"} className="max-w-lg">
+      <Modal open={open} onClose={() => setOpen(false)} title={editing ? "Edit salary slip" : "Add salary slip"} className="sm:max-w-lg">
         <form onSubmit={handleSubmit} className={formGridCls}>
           <Field label="Person">
             <select className={inputCls} required disabled={!!editing} value={details.familyMemberId} onChange={(e) => setDetails({ ...details, familyMemberId: e.target.value })}>

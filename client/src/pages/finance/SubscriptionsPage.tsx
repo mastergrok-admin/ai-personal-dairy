@@ -159,7 +159,7 @@ export default function SubscriptionsPage() {
         </>
       )}
 
-      <Modal open={open} onClose={() => setOpen(false)} title={editing ? "Edit subscription" : "Add subscription"} className="max-w-lg">
+      <Modal open={open} onClose={() => setOpen(false)} title={editing ? "Edit subscription" : "Add subscription"} className="sm:max-w-lg">
         <form onSubmit={handleSubmit} className={formGridCls}>
           <Field label="Name" className="sm:col-span-2">
             <input className={inputCls} required maxLength={200} value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder="Netflix" />

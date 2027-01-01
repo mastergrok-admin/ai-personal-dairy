@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Target, Plus, Edit2, Trash2, CheckCircle } from "lucide-react";
 import toast from "react-hot-toast";
+import { Modal } from "@/components/ui/modal";
 import { apiResult } from "@/services/api";
 import type { FinancialGoalResponse, GoalCategory } from "@diary/shared";
 import { GOAL_CATEGORY_LABELS } from "@diary/shared";
@@ -208,90 +209,88 @@ export default function GoalsPage() {
       )}
 
       {/* Add/Edit Modal */}
-      {showModal && (
-        <div className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-800 max-h-[90dvh] overflow-y-auto">
-            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-              {editing ? "Edit Goal" : "Add Goal"}
-            </h2>
-            <div className="space-y-3">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Goal Name</label>
-                <input
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="e.g. New Car"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Category</label>
-                <select
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                  value={form.category}
-                  onChange={(e) => setForm({ ...form, category: e.target.value as GoalCategory })}
-                >
-                  {GOAL_CATEGORY_VALUES.map((v) => (
-                    <option key={v} value={v}>{GOAL_CATEGORY_LABELS[v]}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Target Amount (₹)</label>
-                  <input
-                    type="number"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.targetAmount}
-                    onChange={(e) => setForm({ ...form, targetAmount: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Current Saved (₹)</label>
-                  <input
-                    type="number"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.currentAmount}
-                    onChange={(e) => setForm({ ...form, currentAmount: e.target.value })}
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Target Date</label>
-                <input
-                  type="date"
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                  value={form.targetDate}
-                  onChange={(e) => setForm({ ...form, targetDate: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Notes (optional)</label>
-                <input
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                />
-              </div>
+      <Modal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title={editing ? "Edit Goal" : "Add Goal"}
+        className="sm:max-w-md"
+      >
+        <div className="space-y-3">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Goal Name</label>
+            <input
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="e.g. New Car"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Category</label>
+            <select
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+              value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value as GoalCategory })}
+            >
+              {GOAL_CATEGORY_VALUES.map((v) => (
+                <option key={v} value={v}>{GOAL_CATEGORY_LABELS[v]}</option>
+              ))}
+            </select>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Target Amount (₹)</label>
+              <input
+                type="number"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.targetAmount}
+                onChange={(e) => setForm({ ...form, targetAmount: e.target.value })}
+              />
             </div>
-            <div className="mt-5 flex justify-end gap-3">
-              <button
-                onClick={() => setShowModal(false)}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90 disabled:opacity-50"
-              >
-                {saving ? "Saving..." : "Save"}
-              </button>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Current Saved (₹)</label>
+              <input
+                type="number"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.currentAmount}
+                onChange={(e) => setForm({ ...form, currentAmount: e.target.value })}
+              />
             </div>
           </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Target Date</label>
+            <input
+              type="date"
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+              value={form.targetDate}
+              onChange={(e) => setForm({ ...form, targetDate: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Notes (optional)</label>
+            <input
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            />
+          </div>
         </div>
-      )}
+        <div className="mt-5 flex justify-end gap-3">
+          <button
+            onClick={() => setShowModal(false)}
+            className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90 disabled:opacity-50"
+          >
+            {saving ? "Saving..." : "Save"}
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }

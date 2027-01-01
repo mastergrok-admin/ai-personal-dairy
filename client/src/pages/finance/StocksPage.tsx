@@ -266,7 +266,7 @@ export default function StocksPage() {
         </>
       )}
 
-      <Modal open={holdingOpen} onClose={() => setHoldingOpen(false)} title={editing ? "Edit stock" : "Add stock"} className="max-w-lg">
+      <Modal open={holdingOpen} onClose={() => setHoldingOpen(false)} title={editing ? "Edit stock" : "Add stock"} className="sm:max-w-lg">
         <form onSubmit={saveHolding} className={formGridCls}>
           <Field label="Company" className="sm:col-span-2">
             <input className={inputCls} required maxLength={200} value={holdingForm.companyName} onChange={(e) => setHolding({ companyName: e.target.value })} placeholder="Tata Consultancy Services" />
@@ -295,7 +295,7 @@ export default function StocksPage() {
         </form>
       </Modal>
 
-      <Modal open={!!txFor} onClose={() => setTxFor(null)} title={`Add transaction: ${txFor?.companyName ?? ""}`} className="max-w-lg">
+      <Modal open={!!txFor} onClose={() => setTxFor(null)} title={`Add transaction: ${txFor?.companyName ?? ""}`} className="sm:max-w-lg">
         <form onSubmit={saveTx} className={formGridCls}>
           <Field label="Type">
             <select className={inputCls} value={txForm.type} onChange={(e) => setTx({ type: e.target.value as StockTransactionType })}>

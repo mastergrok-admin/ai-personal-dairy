@@ -31,8 +31,13 @@ export default {
       animation: {
         shimmer: "shimmer 2s linear infinite",
         aurora: "aurora 4s ease infinite",
+        "sheet-in": "sheet-in 220ms cubic-bezier(0.32, 0.72, 0, 1)",
+        "page-in": "page-in 160ms ease-out",
       },
       keyframes: {
+        "sheet-in": { from: { transform: "translateY(100%)" }, to: { transform: "none" } },
+        // Opacity only: a transform here would break position: fixed inside pages
+        "page-in": { from: { opacity: "0" }, to: { opacity: "1" } },
         shimmer: {
           "0%": { backgroundPosition: "200% 0" },
           "100%": { backgroundPosition: "-200% 0" },

@@ -11,8 +11,8 @@ const config: CapacitorConfig = {
     // session cookies and need a CORS exception.
     CapacitorHttp: { enabled: true },
     CapacitorCookies: { enabled: true },
-    // Light status bar icons, to match the dark window behind them
-    SystemBars: { style: "DARK" },
+    // The page draws behind the system bars; see --safe-top in index.css
+    SystemBars: { style: "DARK", initialViewportFitValueHint: "cover" },
   },
 };
 

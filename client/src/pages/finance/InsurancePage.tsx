@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Shield, Plus, Edit2, Trash2, AlertTriangle } from "lucide-react";
+import { Modal } from "@/components/ui/modal";
 import { apiResult } from "@/services/api";
 import type {
   InsurancePolicyResponse,
@@ -196,192 +197,190 @@ export default function InsurancePage() {
       )}
 
       {/* Add/Edit Modal */}
-      {showModal && (
-        <div className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-800 max-h-[90dvh] overflow-y-auto">
-            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-              {editing ? "Edit Policy" : "Add Policy"}
-            </h2>
-            <div className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                    Family Member
-                  </label>
-                  <select
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.familyMemberId}
-                    onChange={(e) => setForm({ ...form, familyMemberId: e.target.value })}
-                  >
-                    {members.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                    Insurance Type
-                  </label>
-                  <select
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.insuranceType}
-                    onChange={(e) =>
-                      setForm({ ...form, insuranceType: e.target.value as InsuranceType })
-                    }
-                    disabled={!!editing}
-                  >
-                    {INSURANCE_TYPE_VALUES.map((t) => (
-                      <option key={t} value={t}>
-                        {INSURANCE_TYPE_LABELS[t]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                    Insurer Name
-                  </label>
-                  <input
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.insurerName}
-                    onChange={(e) => setForm({ ...form, insurerName: e.target.value })}
-                    placeholder="e.g. HDFC Life"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                    Policy Last 6 Digits
-                  </label>
-                  <input
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.policyLast6}
-                    maxLength={6}
-                    onChange={(e) => setForm({ ...form, policyLast6: e.target.value })}
-                    placeholder="Optional"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                    Sum Assured (₹)
-                  </label>
-                  <input
-                    type="number"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.sumAssured}
-                    onChange={(e) => setForm({ ...form, sumAssured: e.target.value })}
-                    placeholder="e.g. 10000000"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                    Premium (₹)
-                  </label>
-                  <input
-                    type="number"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.premiumAmount}
-                    onChange={(e) => setForm({ ...form, premiumAmount: e.target.value })}
-                    placeholder="e.g. 12000"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                  Premium Frequency
-                </label>
-                <select
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                  value={form.premiumFrequency}
-                  onChange={(e) =>
-                    setForm({ ...form, premiumFrequency: e.target.value as PremiumFrequency })
-                  }
-                >
-                  {PREMIUM_FREQUENCY_VALUES.map((f) => (
-                    <option key={f} value={f}>
-                      {PREMIUM_FREQUENCY_LABELS[f]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                    Start Date
-                  </label>
-                  <input
-                    type="date"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.startDate}
-                    onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                    disabled={!!editing}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                    Renewal Date
-                  </label>
-                  <input
-                    type="date"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    value={form.renewalDate}
-                    onChange={(e) => setForm({ ...form, renewalDate: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                  Nominee Name (optional)
-                </label>
-                <input
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                  value={form.nomineeName}
-                  onChange={(e) => setForm({ ...form, nomineeName: e.target.value })}
-                  placeholder="Nominee full name"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                  Notes (optional)
-                </label>
-                <textarea
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                  rows={2}
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                />
-              </div>
+      <Modal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title={editing ? "Edit Policy" : "Add Policy"}
+        className="sm:max-w-lg"
+      >
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                Family Member
+              </label>
+              <select
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.familyMemberId}
+                onChange={(e) => setForm({ ...form, familyMemberId: e.target.value })}
+              >
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
             </div>
-
-            <div className="mt-5 flex justify-end gap-3">
-              <button
-                onClick={() => setShowModal(false)}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300"
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                Insurance Type
+              </label>
+              <select
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.insuranceType}
+                onChange={(e) =>
+                  setForm({ ...form, insuranceType: e.target.value as InsuranceType })
+                }
+                disabled={!!editing}
               >
-                Cancel
-              </button>
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90 disabled:opacity-50"
-              >
-                {saving ? "Saving..." : "Save"}
-              </button>
+                {INSURANCE_TYPE_VALUES.map((t) => (
+                  <option key={t} value={t}>
+                    {INSURANCE_TYPE_LABELS[t]}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                Insurer Name
+              </label>
+              <input
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.insurerName}
+                onChange={(e) => setForm({ ...form, insurerName: e.target.value })}
+                placeholder="e.g. HDFC Life"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                Policy Last 6 Digits
+              </label>
+              <input
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.policyLast6}
+                maxLength={6}
+                onChange={(e) => setForm({ ...form, policyLast6: e.target.value })}
+                placeholder="Optional"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                Sum Assured (₹)
+              </label>
+              <input
+                type="number"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.sumAssured}
+                onChange={(e) => setForm({ ...form, sumAssured: e.target.value })}
+                placeholder="e.g. 10000000"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                Premium (₹)
+              </label>
+              <input
+                type="number"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.premiumAmount}
+                onChange={(e) => setForm({ ...form, premiumAmount: e.target.value })}
+                placeholder="e.g. 12000"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+              Premium Frequency
+            </label>
+            <select
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+              value={form.premiumFrequency}
+              onChange={(e) =>
+                setForm({ ...form, premiumFrequency: e.target.value as PremiumFrequency })
+              }
+            >
+              {PREMIUM_FREQUENCY_VALUES.map((f) => (
+                <option key={f} value={f}>
+                  {PREMIUM_FREQUENCY_LABELS[f]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                Start Date
+              </label>
+              <input
+                type="date"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.startDate}
+                onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+                disabled={!!editing}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                Renewal Date
+              </label>
+              <input
+                type="date"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                value={form.renewalDate}
+                onChange={(e) => setForm({ ...form, renewalDate: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+              Nominee Name (optional)
+            </label>
+            <input
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+              value={form.nomineeName}
+              onChange={(e) => setForm({ ...form, nomineeName: e.target.value })}
+              placeholder="Nominee full name"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+              Notes (optional)
+            </label>
+            <textarea
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+              rows={2}
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            />
+          </div>
         </div>
-      )}
+
+        <div className="mt-5 flex justify-end gap-3">
+          <button
+            onClick={() => setShowModal(false)}
+            className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-ocean-accent dark:text-slate-900 dark:hover:bg-ocean-accent/90 disabled:opacity-50"
+          >
+            {saving ? "Saving..." : "Save"}
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }

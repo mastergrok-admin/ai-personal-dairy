@@ -215,5 +215,6 @@ pnpm --filter @diary/client run android:apk
 
 ### Limits
 
+- Fingerprint unlock needs a fingerprint or face already set up in the phone's settings.
 - Sign-in is by email and password only. Google does not allow its sign-in page inside embedded browsers.
 - Render's free plan sleeps when idle, so the first screen can take up to a minute.
